@@ -13,6 +13,9 @@
     { "source": "/ready", "destination": "/api/ready" },
     { "source": "/dashboard", "destination": "/index.html" },
     { "source": "/admin.html", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/r/:path*", "destination": "/index.html" },
     { "source": "/api/:path*", "destination": "/api" }
   ],
   "headers": [
