@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DMF NETWORK — Dự án cá nhân được xây dựng để hỗ trợ hành trình MMO. Xây một nguồn thu độc lập, từng ngày." />
+  <title>DMF NETWORK — Xây một nguồn thu độc lập, từng ngày</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" aria-label="DMF NETWORK Trang chủ">
+        <span class="brand-mark" aria-hidden="true">DMF</span>
+        <span class="brand-name">DMF NETWORK</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#hero" class="nav-link">Trang chủ</a>
+        <a href="#story" class="nav-link">Câu chuyện</a>
+        <a href="#letter-video" class="nav-link">Video tâm thư</a>
+        <a href="#benefits" class="nav-link">Quyền lợi</a>
+        <a href="#legal" class="nav-link">Điều khoản</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/login" class="btn btn-ghost btn-sm">Đăng nhập</a>
+        <a href="/register" class="btn btn-outline btn-sm">Đăng ký</a>
+        <a href="/dashboard" class="btn btn-primary btn-sm">Dashboard</a>
+      </div>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileNavDrawer">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+      <nav class="mobile-nav-links" aria-label="Điều hướng di động">
+        <a href="#hero" class="mobile-nav-link">Trang chủ</a>
+        <a href="#story" class="mobile-nav-link">Câu chuyện</a>
+        <a href="#letter-video" class="mobile-nav-link">Video tâm thư</a>
+        <a href="#benefits" class="mobile-nav-link">Quyền lợi</a>
+        <a href="#legal" class="mobile-nav-link">Điều khoản</a>
+      </nav>
+      <div class="mobile-nav-actions">
+        <a href="/login" class="btn btn-ghost btn-block">Đăng nhập</a>
+        <a href="/register" class="btn btn-outline btn-block">Đăng ký</a>
+        <a href="/dashboard" class="btn btn-primary btn-block">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="hero">
+      <div class="hero-glow hero-glow-left" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-right" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="hero-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Chiến dịch nội bộ · 01/01/2027 – 01/01/2028</span>
+          </div>
+
+          <h1 class="hero-title">Xây một nguồn thu độc lập, từng ngày.</h1>
+
+          <p class="hero-description">
+            DMF NETWORK là dự án cá nhân được xây dựng để hỗ trợ hành trình MMO — nơi kiến thức thực chiến, công cụ hỗ trợ và quyền lợi nội bộ được sắp xếp rõ ràng để bạn bước đi vững vàng mỗi ngày.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="/register" class="btn btn-primary btn-lg">Đăng ký tham gia</a>
+            <a href="#story" class="btn btn-secondary btn-lg">Xem câu chuyện</a>
+          </div>
+
+          <p class="hero-disclaimer">
+            DMF và aDMF là point nội bộ, không phải token, tiền điện tử, cổ phần, chứng khoán hoặc công cụ đầu tư.
+          </p>
+        </div>
+
+        <div class="hero-card reveal">
+          <div class="campaign-card-header">
+            <div>
+              <span class="card-eyebrow">Thông số chiến dịch</span>
+              <h2 class="card-title">Tiến độ huy động DMF Point</h2>
+            </div>
+            <span class="campaign-pill">1 DMF = 2 aDMF</span>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-box">
+              <span class="metric-label">Mục tiêu huy động</span>
+              <strong class="metric-value">120.000.000 VNĐ</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Tổng cung</span>
+              <strong class="metric-value">120.000 DMF</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Đơn giá quy đổi</span>
+              <strong class="metric-value">1.000 VNĐ / DMF</strong>
+            </div>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-meta">
+              <span>Đã huy động: <strong id="raisedAmountText">0 VNĐ</strong></span>
+              <span id="progressPercentText">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="campaignProgressBar">
+              <div class="progress-fill" id="campaignProgressFill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-submeta">
+              <span id="soldDmfText">0 / 120.000 DMF</span>
+              <span>Tối thiểu 10 DMF · Tối đa 2.000 DMF/người</span>
+            </div>
+          </div>
+
+          <div class="campaign-rules-summary">
+            <div class="rule-item">
+              <span class="rule-dot"></span>
+              <span>Thời gian: <strong>01/01/2027 – 01/01/2028</strong> (bán hết trước hạn sẽ kết thúc sớm).</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-dot"></span>
+              <span>Sau khi chiến dịch đạt KPI và kết thúc, người mua được hoàn point thưởng nội bộ theo tỷ lệ <strong>1 DMF = 2 aDMF</strong>.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC "MỘT NGÀY XÂY DỰNG DMF NETWORK" -->
+    <section class="section story-section" id="story">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-tag">Câu chuyện hành trình</span>
+          <h2 class="section-title">Một ngày xây dựng DMF NETWORK</h2>
+        </div>
+
+        <div class="story-layout">
+          <div class="story-visual-column reveal">
+            <figure class="story-figure">
+              <div class="story-illustration-canvas" role="img" aria-label="Minh họa nhân vật nam phong cách anime chia thành 3 khu vực Sáng bán hàng thanh lý, Chiều làm content, Tối vibe code">
+                <svg viewBox="0 0 900 540" class="story-svg" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="morningGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFF7ED" />
+                      <stop offset="100%" stop-color="#FFEDD5" />
+                    </linearGradient>
+                    <linearGradient id="afternoonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#EFF6FF" />
+                      <stop offset="100%" stop-color="#DBEAFE" />
+                    </linearGradient>
+                    <linearGradient id="eveningGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#0F172A" />
+                      <stop offset="100%" stop-color="#1E1B4B" />
+                    </linearGradient>
+                    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#38BDF8" />
+                      <stop offset="100%" stop-color="#818CF8" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Zone 1: Sáng - Bán hàng thanh lý -->
+                  <rect x="0" y="0" width="300" height="540" fill="url(#morningGrad)" />
+                  <circle cx="242" cy="76" r="30" fill="#FDBA74" opacity="0.55" />
+                  <rect x="24" y="24" width="144" height="30" rx="15" fill="#FFFFFF" stroke="#FED7AA" />
+                  <text x="96" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#C2410C">SÁNG · ĐƠN HÀNG</text>
+
+                  <!-- Desk & Packing Boxes (Morning) -->
+                  <rect x="24" y="392" width="252" height="12" rx="6" fill="#D97706" opacity="0.35" />
+                  <rect x="42" y="336" width="68" height="56" rx="8" fill="#F59E0B" />
+                  <line x1="76" y1="336" x2="76" y2="392" stroke="#FEF3C7" stroke-width="3" />
+                  <rect x="188" y="346" width="58" height="46" rx="7" fill="#EA580C" opacity="0.88" />
+                  <line x1="217" y1="346" x2="217" y2="392" stroke="#FFEDD5" stroke-width="3" />
+
+                  <!-- Anime Character 1 (Morning) -->
+                  <g transform="translate(150, 210)">
+                    <!-- Shoulders & Shirt -->
+                    <path d="M-44 115 C-44 76, 44 76, 44 115 L52 182 L-52 182 Z" fill="#1E293B" />
+                    <path d="M-16 86 L0 112 L16 86" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round" />
+                    <!-- Neck & Head -->
+                    <rect x="-10" y="64" width="20" height="22" rx="6" fill="#FDBA74" />
+                    <ellipse cx="0" cy="40" rx="32" ry="36" fill="#FED7AA" />
+                    <!-- Anime Hair -->
+                    <path d="M-34 36 C-36 -6, 36 -6, 34 36 C34 18, 22 6, 12 18 L4 6 L-6 20 C-16 8, -28 18, -34 36 Z" fill="#0F172A" />
+                    <!-- Eyes & Smile -->
+                    <circle cx="-11" cy="43" r="3.5" fill="#0F172A" />
+                    <circle cx="11" cy="43" r="3.5" fill="#0F172A" />
+                    <path d="M-6 56 Q0 62 6 56" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round" />
+                    <!-- Arms packing -->
+                    <path d="M-40 102 L-64 134 L-38 144" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M40 102 L58 134 L36 144" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+
+                  <!-- Zone 2: Chiều - Làm content -->
+                  <rect x="300" y="0" width="300" height="540" fill="url(#afternoonGrad)" />
+                  <rect x="324" y="24" width="154" height="30" rx="15" fill="#FFFFFF" stroke="#BFDBFE" />
+                  <text x="401" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">CHIỀU · CONTENT</text>
+
+                  <!-- Camera / Script Stand (Afternoon) -->
+                  <rect x="514" y="250" width="54" height="38" rx="8" fill="#1E293B" />
+                  <circle cx="541" cy="269" r="11" fill="#3B82F6" />
+                  <circle cx="541" cy="269" r="5" fill="#DBEAFE" />
+                  <line x1="541" y1="288" x2="541" y2="392" stroke="#64748B" stroke-width="4" />
+                  <line x1="522" y1="392" x2="560" y2="392" stroke="#64748B" stroke-width="4" stroke-linecap="round" />
+
+                  <!-- Desk & Notebook (Afternoon) -->
+                  <rect x="324" y="392" width="252" height="12" rx="6" fill="#2563EB" opacity="0.28" />
+                  <rect x="352" y="352" width="76" height="40" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2" />
+                  <line x1="364" y1="364" x2="414" y2="364" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round" />
+                  <line x1="364" y1="374" x2="404" y2="374" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" />
+
+                  <!-- Anime Character 2 (Afternoon) -->
+                  <g transform="translate(442, 210)">
+                    <path d="M-44 115 C-44 76, 44 76, 44 115 L52 182 L-52 182 Z" fill="#1D4ED8" />
+                    <rect x="-10" y="64" width="20" height="22" rx="6" fill="#FDBA74" />
+                    <ellipse cx="0" cy="40" rx="32" ry="36" fill="#FED7AA" />
+                    <path d="M-34 36 C-36 -6, 36 -6, 34 36 C34 18, 22 6, 12 18 L4 6 L-6 20 C-16 8, -28 18, -34 36 Z" fill="#0F172A" />
+                    <circle cx="-11" cy="43" r="3.5" fill="#0F172A" />
+                    <circle cx="11" cy="43" r="3.5" fill="#0F172A" />
+                    <path d="M-5 56 Q0 61 5 56" fill="none" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round" />
+                    <path d="M-40 104 L-58 140 L-34 146" fill="none" stroke="#1D4ED8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+
+                  <!-- Zone 3: Tối - Vibe code -->
+                  <rect x="600" y="0" width="300" height="540" fill="url(#eveningGrad)" />
+                  <circle cx="835" cy="72" r="22" fill="#F8FAFC" opacity="0.88" />
+                  <circle cx="844" cy="66" r="20" fill="#131633" />
+                  <rect x="624" y="24" width="154" height="30" rx="15" fill="#1E293B" stroke="#38BDF8" stroke-opacity="0.45" />
+                  <text x="701" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#7DD3FC">TỐI · VIBE CODE</text>
+
+                  <!-- Code Monitor (Evening) -->
+                  <rect x="742" y="238" width="126" height="92" rx="10" fill="#020617" stroke="#38BDF8" stroke-width="2.5" />
+                  <line x1="758" y1="262" x2="824" y2="262" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" />
+                  <line x1="758" y1="278" x2="848" y2="278" stroke="#A5B4FC" stroke-width="3" stroke-linecap="round" />
+                  <line x1="758" y1="294" x2="806" y2="294" stroke="#34D399" stroke-width="3" stroke-linecap="round" />
+                  <line x1="758" y1="310" x2="836" y2="310" stroke="#F472B6" stroke-width="3" stroke-linecap="round" />
+                  <rect x="796" y="330" width="18" height="62" fill="#334155" />
+
+                  <!-- Desk (Evening) -->
+                  <rect x="624" y="392" width="252" height="12" rx="6" fill="#38BDF8" opacity="0.32" />
+
+                  <!-- Anime Character 3 (Evening) -->
+                  <g transform="translate(716, 210)">
+                    <path d="M-44 115 C-44 76, 44 76, 44 115 L52 182 L-52 182 Z" fill="#312E81" />
+                    <path d="M-36 34 C-36 4, 36 4, 36 34" fill="none" stroke="url(#accentGrad)" stroke-width="5" />
+                    <rect x="-42" y="28" width="12" height="22" rx="5" fill="#38BDF8" />
+                    <rect x="30" y="28" width="12" height="22" rx="5" fill="#38BDF8" />
+                    <rect x="-10" y="64" width="20" height="22" rx="6" fill="#FDBA74" />
+                    <ellipse cx="0" cy="40" rx="32" ry="36" fill="#FED7AA" />
+                    <path d="M-34 36 C-36 -6, 36 -6, 34 36 C34 18, 22 6, 12 18 L4 6 L-6 20 C-16 8, -28 18, -34 36 Z" fill="#0F172A" />
+                    <circle cx="-11" cy="43" r="3.5" fill="#0F172A" />
+                    <circle cx="11" cy="43" r="3.5" fill="#0F172A" />
+                    <path d="M-5 56 Q0 60 5 56" fill="none" stroke="#C7D2FE" stroke-width="2.5" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Dividers between zones -->
+                  <line x1="300" y1="0" x2="300" y2="540" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+                  <line x1="600" y1="0" x2="600" y2="540" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+
+                  <!-- Bottom Caption Bar -->
+                  <rect x="0" y="484" width="900" height="56" fill="#0F172A" fill-opacity="0.88" />
+                  <text x="450" y="518" text-anchor="middle" font-size="16" font-weight="700" fill="#F8FAFC">
+                    Sáng bán hàng thanh lý · Chiều làm content · Tối vibe code.
+                  </text>
+                </svg>
+              </div>
+              <figcaption class="story-caption">
+                Sáng bán hàng thanh lý · Chiều làm content · Tối vibe code.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="story-text-column reveal">
+            <div class="founder-profile">
+              <div class="founder-avatar" aria-hidden="true">ĐC</div>
+              <div>
+                <h3 class="founder-name">Điền Cao</h3>
+                <p class="founder-role">Founder, DMF NETWORK</p>
+              </div>
+            </div>
+
+            <div class="story-paragraphs">
+              <p>
+                Xin chào, mình là <strong>Điền Cao</strong> — người trực tiếp khởi xướng và phát triển <strong>DMF NETWORK</strong>. Hành trình của mình không bắt đầu từ những điều hào nhoáng, mà từ việc tự xoay xở, làm thật và tích lũy từng bước nhỏ mỗi ngày.
+              </p>
+              <p>
+                Ban ngày, mình giữ nhịp sống thực tế với công việc bán hàng thanh lý và làm nội dung; khi đêm xuống, mình dành thời gian vibe code để dựng nên những công cụ và quy trình hỗ trợ người làm MMO có điểm tựa rõ ràng, thực tế và bền bỉ hơn.
+              </p>
+              <p>
+                DMF NETWORK ra đời với mong muốn tạo ra một không gian minh bạch, dễ tiếp cận, nơi mọi điểm nội bộ và quyền lợi thành viên đều được quy định rõ ràng ngay từ đầu.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC "VIDEO TÂM THƯ" -->
+    <section class="section letter-video-section" id="letter-video">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-tag">Chia sẻ &amp; nhịp điệu</span>
+          <h2 class="section-title">Video tâm thư</h2>
+        </div>
+
+        <div class="letter-video-grid">
+          <!-- Vertical 9:16 Video Container (Admin-controlled only) -->
+          <div class="video-column reveal">
+            <div class="vertical-video-frame" id="letterVideoContainer" data-video-source="">
+              <div class="video-placeholder" id="letterVideoPlaceholder">
+                <div class="video-placeholder-icon" aria-hidden="true">▶</div>
+                <p class="video-placeholder-text" id="letterVideoStatusText">Video tâm thư sẽ được cập nhật sớm.</p>
+              </div>
+            </div>
+            <p class="video-format-note">Định dạng dọc 9:16 · Nội dung do Admin công bố</p>
+          </div>
+
+          <!-- Media & Communication Rhythm -->
+          <div class="media-rhythm-column reveal">
+            <h3 class="sub-section-title">Nhịp hoạt động &amp; kênh cập nhật dự án</h3>
+            <p class="sub-section-lead">
+              Mỗi ngày đều có đầu việc cụ thể và lịch cập nhật đều đặn để cộng đồng theo dõi tiến độ xây dựng DMF NETWORK một cách minh bạch.
+            </p>
+
+            <div class="rhythm-cards">
+              <div class="rhythm-card">
+                <span class="rhythm-time">Sáng</span>
+                <p class="rhythm-desc">Bán hàng thanh lý.</p>
+              </div>
+              <div class="rhythm-card">
+                <span class="rhythm-time">Chiều</span>
+                <p class="rhythm-desc">Làm content.</p>
+              </div>
+              <div class="rhythm-card">
+                <span class="rhythm-time">Tối</span>
+                <p class="rhythm-desc">Vibe code và phát triển sản phẩm.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC "HỆ SINH THÁI QUYỀN LỢI" -->
+    <section class="section benefits-section" id="benefits">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-tag">Giá trị thành viên</span>
+          <h2 class="section-title">Hệ sinh thái quyền lợi</h2>
+          <p class="section-subtitle">
+            Các nhóm quyền lợi được thiết kế đồng nhất để hỗ trợ học tập, công cụ và trải nghiệm thành viên trong DMF NETWORK.
+          </p>
+        </div>
+
+        <div class="benefits-grid">
+          <!-- 1. Học tập và phát triển -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">📘</div>
+            <h3 class="benefit-title">Học tập và phát triển</h3>
+            <p class="benefit-desc">Tiếp cận tài liệu hướng dẫn, bài học thực hành và lộ trình rèn luyện kỹ năng từng bước.</p>
+          </article>
+
+          <!-- 2. Tài khoản AI -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">🤖</div>
+            <h3 class="benefit-title">Tài khoản AI</h3>
+            <p class="benefit-desc">Hỗ trợ quyền truy cập và sử dụng công cụ AI phục vụ viết lách, nghiên cứu và tối ưu hiệu suất.</p>
+          </article>
+
+          <!-- 3. Tín dụng -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">💳</div>
+            <h3 class="benefit-title">Tín dụng</h3>
+            <p class="benefit-desc">Quản lý hạn mức và quyền lợi điểm nội bộ rõ ràng theo từng cấp độ tham gia của thành viên.</p>
+          </article>
+
+          <!-- 4. Voucher và ưu đãi -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">🎟️</div>
+            <h3 class="benefit-title">Voucher và ưu đãi</h3>
+            <p class="benefit-desc">Nhận các mã ưu đãi, quyền lợi đổi điểm và chương trình dành riêng cho thành viên chiến dịch.</p>
+          </article>
+
+          <!-- 5. Túi mù -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">🎁</div>
+            <h3 class="benefit-title">Túi mù</h3>
+            <p class="benefit-desc">Trải nghiệm mở quyền lợi bất ngờ với các phần quà hoặc vật phẩm số/vật lý được công bố minh bạch.</p>
+          </article>
+
+          <!-- 6. Tư vấn MMO -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">🧭</div>
+            <h3 class="benefit-title">Tư vấn MMO</h3>
+            <p class="benefit-desc">Trao đổi định hướng triển khai, cách tổ chức công việc và tránh các lỗi phổ biến khi làm MMO.</p>
+          </article>
+
+          <!-- 7. Ebook -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">📚</div>
+            <h3 class="benefit-title">Ebook</h3>
+            <p class="benefit-desc">Kho sách điện tử tổng hợp kinh nghiệm, checklist triển khai và ghi chép chuyên đề thực tế.</p>
+          </article>
+
+          <!-- 8. Thẻ 601 Reward -->
+          <article class="benefit-card reveal">
+            <div class="benefit-icon" aria-hidden="true">🏅</div>
+            <h3 class="benefit-title">Thẻ 601 Reward</h3>
+            <p class="benefit-desc">Quyền lợi thành viên gắn với Thẻ 601 Reward để tích lũy và sử dụng ưu đãi trong hệ thống.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC "CHIẾN DỊCH HOẠT ĐỘNG NHƯ THẾ NÀO" -->
+    <section class="section how-it-works-section" id="how-it-works">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-tag">Quy trình tham gia</span>
+          <h2 class="section-title">Chiến dịch hoạt động như thế nào</h2>
+          <p class="section-subtitle">
+            Quy trình 5 bước rõ ràng từ lúc tạo tài khoản đến khi chiến dịch kết thúc và hoàn aDMF.
+          </p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card reveal">
+            <span class="step-number">01</span>
+            <h3 class="step-title">Đăng ký tài khoản.</h3>
+            <p class="step-desc">Tạo tài khoản thành viên trên hệ thống để bắt đầu tham gia chiến dịch.</p>
+          </li>
+
+          <li class="step-card reveal">
+            <span class="step-number">02</span>
+            <h3 class="step-title">Nạp tiền.</h3>
+            <p class="step-desc">Thực hiện thanh toán theo hướng dẫn nội bộ với hạn mức tối thiểu từ 10 DMF (10.000 VNĐ).</p>
+          </li>
+
+          <li class="step-card reveal">
+            <span class="step-number">03</span>
+            <h3 class="step-title">Chờ Admin đối soát và duyệt thủ công.</h3>
+            <p class="step-desc">Giao dịch được Admin kiểm tra, đối soát và xác nhận thủ công để đảm bảo chính xác.</p>
+          </li>
+
+          <li class="step-card reveal">
+            <span class="step-number">04</span>
+            <h3 class="step-title">Mua DMF point.</h3>
+            <p class="step-desc">Quy đổi sang DMF point theo mức 1 DMF = 1.000 VNĐ, tối đa 2.000 DMF/người.</p>
+          </li>
+
+          <li class="step-card reveal">
+            <span class="step-number">05</span>
+            <h3 class="step-title">Chờ hoàn aDMF sau khi chiến dịch kết thúc.</h3>
+            <p class="step-desc">Khi chiến dịch đạt KPI và kết thúc, hệ thống hoàn aDMF theo tỷ lệ 1 DMF = 2 aDMF để đổi quyền lợi trong cửa hàng nội bộ.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- MỤC "CỘNG ĐỒNG VÀ MINH BẠCH" -->
+    <section class="section transparency-section" id="transparency">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-tag">Minh bạch thông tin</span>
+          <h2 class="section-title">Cộng đồng và minh bạch</h2>
+        </div>
+
+        <div class="transparency-panel reveal">
+          <div class="transparency-grid">
+            <div class="transparency-item">
+              <span class="transparency-label">Tiến độ huy động vốn</span>
+              <strong class="transparency-value" id="transparencyProgressText">0 VNĐ / 120.000.000 VNĐ (0%)</strong>
+            </div>
+            <div class="transparency-item">
+              <span class="transparency-label">Mục tiêu chiến dịch</span>
+              <strong class="transparency-value">120.000.000 VNĐ · 120.000 DMF</strong>
+            </div>
+            <div class="transparency-item">
+              <span class="transparency-label">Thời gian bắt đầu và kết thúc</span>
+              <strong class="transparency-value">01/01/2027 – 01/01/2028</strong>
+            </div>
+            <div class="transparency-item">
+              <span class="transparency-label">Quyền lợi thành viên</span>
+              <strong class="transparency-value">1 DMF = 2 aDMF &amp; 8 nhóm quyền lợi</strong>
+            </div>
+          </div>
+
+          <div class="transparency-footer-bar">
+            <p class="transparency-note">
+              <strong>Lưu ý minh bạch:</strong> Số dư và giao dịch được xử lý trong hệ thống nội bộ. DMF và aDMF là point nội bộ, không phải token, tiền điện tử, cổ phần, chứng khoán hoặc công cụ đầu tư.
+            </p>
+            <a href="#legal" class="btn btn-outline btn-sm">Xem điều khoản</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC "KHI CHIẾN DỊCH KHÔNG ĐẠT KPI" -->
+    <section class="section kpi-section" id="kpi-fallback">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-tag">Cam kết bảo vệ quyền lợi</span>
+          <h2 class="section-title">Khi chiến dịch không đạt KPI</h2>
+          <p class="section-subtitle">
+            Nếu hết ngày 01/01/2028 mà chiến dịch chưa đạt 120.000.000 VNĐ hoặc chưa bán đủ 120.000 DMF, thành viên có rõ ràng 2 lựa chọn sau:
+          </p>
+        </div>
+
+        <div class="kpi-options-grid">
+          <!-- Lựa chọn 1 -->
+          <article class="kpi-card reveal">
+            <div class="kpi-badge kpi-badge-primary">Lựa chọn 1</div>
+            <h3 class="kpi-title">Lựa chọn 1 — Tiếp tục chờ và gia hạn</h3>
+            <ul class="kpi-list">
+              <li>Thành viên có thể xác nhận tiếp tục tham gia.</li>
+              <li>Chiến dịch được gia hạn thêm thời gian triển khai.</li>
+              <li>Thời hạn gia hạn và kế hoạch cập nhật mới sẽ được Admin công bố chính thức.</li>
+            </ul>
+          </article>
+
+          <!-- Lựa chọn 2 -->
+          <article class="kpi-card reveal">
+            <div class="kpi-badge kpi-badge-accent">Lựa chọn 2</div>
+            <h3 class="kpi-title">Lựa chọn 2 — Nhận lại tiền kèm lãi 12%/năm</h3>
+            <ul class="kpi-list">
+              <li>Thành viên có thể yêu cầu nhận lại số tiền đủ điều kiện đã thanh toán.</li>
+              <li>Khoản hoàn gồm tiền gốc và lãi tính theo mức 12%/năm.</li>
+              <li>Lãi được tính theo thời gian thực tế từ ngày thanh toán đến ngày hoàn tiền.</li>
+              <li>Giao dịch, danh tính và thông tin nhận tiền phải được đối soát trước khi chi trả.</li>
+              <li>Thời hạn đăng ký lựa chọn, công thức tính và ngày chi trả sẽ được công bố trong thông báo chính thức.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC FAQ -->
+    <section class="section faq-section" id="faq">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-tag">Giải đáp thắc mắc</span>
+          <h2 class="section-title">Câu hỏi thường gặp (FAQ)</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item reveal">
+            <summary class="faq-question">DMF và aDMF là gì?</summary>
+            <div class="faq-answer">
+              <p>DMF và aDMF là các loại point nội bộ trong hệ thống DMF NETWORK. Sau khi chiến dịch đạt KPI và kết thúc, người mua DMF được hoàn aDMF theo tỷ lệ 1 DMF = 2 aDMF để sử dụng cho quyền lợi nội bộ.</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary class="faq-question">DMF có phải token hoặc chứng khoán không?</summary>
+            <div class="faq-answer">
+              <p>Không. DMF và aDMF là point nội bộ, không phải token, tiền điện tử, cổ phần, chứng khoán hoặc công cụ đầu tư.</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary class="faq-question">Mua tối thiểu và tối đa bao nhiêu?</summary>
+            <div class="faq-answer">
+              <p>Mức mua tối thiểu là 10 DMF (tương đương 10.000 VNĐ với giá 1 DMF = 1.000 VNĐ) và tối đa là 2.000 DMF/người.</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary class="faq-question">Khi nào nhận aDMF?</summary>
+            <div class="faq-answer">
+              <p>Không nhận ngay sau khi mua DMF. Sau khi chiến dịch đạt KPI và kết thúc, hệ thống mới hoàn aDMF theo tỷ lệ 1 DMF = 2 aDMF để bạn đổi quyền lợi trong cửa hàng.</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary class="faq-question">Chiến dịch kết thúc khi nào?</summary>
+            <div class="faq-answer">
+              <p>Thời gian chiến dịch diễn ra từ 01/01/2027 đến 01/01/2028. Nếu bán hết 120.000 DMF trước hạn thì chiến dịch kết thúc sớm.</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary class="faq-question">Nếu chiến dịch không đạt mục tiêu thì xử lý thế nào?</summary>
+            <div class="faq-answer">
+              <p>Nếu hết ngày 01/01/2028 mà chưa đạt 120.000.000 VNĐ hoặc chưa bán đủ 120.000 DMF, thành viên có 2 lựa chọn: (1) Tiếp tục chờ và gia hạn theo kế hoạch chính thức của Admin, hoặc (2) Nhận lại tiền kèm lãi 12%/năm tính theo thời gian thực tế sau khi đối soát giao dịch, danh tính và thông tin nhận tiền.</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary class="faq-question">aDMF dùng để làm gì?</summary>
+            <div class="faq-answer">
+              <p>aDMF được dùng để đổi quyền lợi trong cửa hàng nội bộ của DMF NETWORK theo các nhóm quyền lợi được công bố.</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary class="faq-question">Có được đổi DMF hoặc aDMF ra tiền mặt không?</summary>
+            <div class="faq-answer">
+              <p>DMF và aDMF là point nội bộ phục vụ quyền lợi và quy đổi trong hệ thống, không phải tiền tệ hay công cụ đầu tư. Việc hoàn tiền chỉ áp dụng theo quy định cụ thể của chiến dịch (như trường hợp chiến dịch không đạt KPI khi hết hạn 01/01/2028 theo Lựa chọn 2 sau khi đối soát).</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC ĐIỀU KHOẢN -->
+    <section class="section legal-section" id="legal">
+      <div class="container">
+        <div class="legal-box reveal">
+          <div>
+            <span class="section-tag">Pháp lý &amp; quy định</span>
+            <h2 class="section-title legal-title">Điều khoản &amp; chính sách</h2>
+            <p class="legal-desc">
+              Vui lòng đọc kỹ điều khoản và chính sách trước khi tham gia để nắm rõ quy tắc point nội bộ, quy trình duyệt thủ công và các trường hợp xử lý chiến dịch.
+            </p>
+          </div>
+          <div class="legal-actions">
+            <a id="legalPolicyLink" href="/legal.html" class="btn btn-primary btn-lg">
+              Xem điều khoản &amp; chính sách
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong class="footer-logo">DMF NETWORK</strong>
+        <p class="footer-tagline">Build useful things, one day at a time.</p>
+      </div>
+
+      <nav class="footer-links" aria-label="Liên kết chân trang">
+        <a href="/login">Đăng nhập</a>
+        <a href="/register">Đăng ký</a>
+        <a href="/dashboard">Dashboard</a>
+        <a id="footerLegalLink" href="/legal.html">Điều khoản &amp; chính sách</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

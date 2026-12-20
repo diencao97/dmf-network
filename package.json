@@ -1,0 +1,54 @@
+{
+  "name": "dmf-network-member-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.18.0",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "tsx server/index.ts",
+    "typecheck": "tsc -p tsconfig.server.json",
+    "build": "vite build --configLoader native",
+    "vercel-build": "pnpm build && node scripts/prepare-vercel.mjs",
+    "start": "node dist-server/index.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx server/db/migrate.ts",
+    "db:migrate:compiled": "node dist-server/db/migrate.js",
+    "db:seed": "tsx server/db/seed.ts",
+    "staking:settle": "tsx server/jobs/settle-staking.ts",
+    "campaign:settle": "tsx server/jobs/settle-campaign.ts",
+    "test:smoke": "pnpm exec tsc -p tsconfig.server.build.json && node .server-test-dist/tests/smoke.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "@types/bcryptjs": "latest",
+    "@types/cors": "latest",
+    "@types/cookie-parser": "latest",
+    "@types/express": "latest",
+    "@types/jsonwebtoken": "latest",
+    "@types/node": "latest",
+    "bcryptjs": "latest",
+    "cookie-parser": "latest",
+    "cors": "latest",
+    "drizzle-kit": "latest",
+    "drizzle-orm": "latest",
+    "express": "latest",
+    "jsonwebtoken": "latest",
+    "lucide-react": "latest",
+    "mysql2": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "recharts": "latest",
+    "tsx": "latest",
+    "vite": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "autoprefixer": "latest",
+    "postcss": "latest",
+    "tailwindcss": "3.4.17",
+    "typescript": "latest"
+  }
+}
+

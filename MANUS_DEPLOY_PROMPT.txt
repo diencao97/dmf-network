@@ -1,0 +1,102 @@
+Bạn hãy deploy dự án DMF NETWORK trong ZIP này lên Manus WebDev server deployment.
+
+Mục tiêu:
+- Giữ nguyên React/Vite/TypeScript frontend và Express/TypeScript backend.
+- Dùng TiDB Cloud qua giao thức MySQL.
+- Không tự ý đổi framework hoặc tái cấu trúc source.
+- Chỉ một Admin vận hành: Cao Thanh Điền.
+
+Thông tin sản phẩm đã chốt:
+- Mục tiêu chiến dịch: 120.000.000 VNĐ.
+- Tổng cung: 120.000 DMF point.
+- 1 DMF = 1.000 VNĐ.
+- Mua tối thiểu 10 DMF, tối đa 2.000 DMF/người.
+- aDMF chỉ được hoàn sau khi campaign đạt KPI và kết thúc.
+- Tỷ lệ hoàn: 1 DMF = 2 aDMF.
+- Thời gian: 01/01/2027 đến 01/01/2028.
+- Khi campaign hết hạn chưa đạt KPI: user chọn gia hạn hoặc gửi yêu cầu hoàn tiền.
+- Hoàn tiền phải chờ Admin duyệt; hệ thống tính tiền gốc + lãi 12%/năm theo từng giao dịch đủ điều kiện.
+- DMF/aDMF là point nội bộ, không phải token, tiền điện tử, chứng khoán hoặc cổ phần.
+
+Secrets bắt buộc trên Manus:
+- NODE_ENV=production
+- PORT=8787
+- DATABASE_URL=mysql://USER:PASSWORD@TIDB_HOST:4000/DMF_DATABASE?ssl-mode=REQUIRED
+- JWT_SECRET=<random secret tối thiểu 32 ký tự>
+- CORS_ORIGIN=<domain thật của frontend>
+- ADMIN_EMAIL=caothanhdien97@gmail.com
+- ADMIN_PASSWORD=<mật khẩu mạnh, chỉ nhập trong Manus Secrets>
+
+Storage:
+- STORAGE_ENDPOINT
+- STORAGE_BUCKET
+- STORAGE_ACCESS_KEY_ID
+- STORAGE_SECRET_ACCESS_KEY
+
+Chỉ khai báo Storage Secrets nếu Manus đã cung cấp S3-compatible storage. Nếu thiếu storage, giữ behavior fail-closed; không giả lập upload thành công.
+
+Quy trình deploy bắt buộc:
+1. Build Dockerfile có sẵn bằng Node.js 22.14.0 và pnpm 10.18.0.
+2. Chạy migration riêng sau khi container có DATABASE_URL:
+
+   pnpm db:migrate:compiled
+
+3. Migration phải chạy đủ từ 0000 đến 0009. Migration 0008 archive dữ liệu trùng trước khi loại bản ghi trùng; kiểm tra archive trước khi chuyển traffic.
+4. Seed dữ liệu:
+
+   pnpm db:seed
+
+5. Kiểm tra:
+
+   curl https://DOMAIN/health
+   curl https://DOMAIN/ready
+
+6. Kiểm tra route:
+
+   /
+   /dashboard
+   /admin.html
+   /legal.html
+   /trangchu/
+
+7. Cấu hình Manus Cron/Job:
+
+   pnpm staking:settle
+   pnpm campaign:settle
+
+   Chạy tối thiểu mỗi ngày, không dùng setInterval trong web server.
+
+Nghiệp vụ bảo mật và tiền:
+- Nạp tiền chỉ qua yêu cầu thủ công, Admin đối soát và duyệt; không dùng webhook.
+- Refund campaign phải qua Admin approval, kiểm tra số dư quỹ và DMF còn đủ.
+- Không cộng aDMF tự động khi campaign hết hạn chưa đạt KPI.
+- Không đưa DATABASE_URL, JWT_SECRET, password, private key hoặc access key vào source/log/frontend.
+- Kiểm tra CSRF, cookie httpOnly, secure cookie production, revoke JWT và role guard.
+
+Checklist staging trước khi mở campaign:
+- Đăng ký/đăng nhập bằng email và số điện thoại.
+- Member không truy cập được Admin API.
+- Admin duyệt nạp tiền thủ công.
+- Hai request mua DMF đồng thời không làm âm số dư hoặc vượt supply.
+- Redeem idempotency không thể đổi rewardId với cùng key.
+- Task/check-in/referral không thể claim trùng.
+- Referral qualification ghi ledger đúng một lần.
+- Staking settlement tính lãi kép và không xử lý trùng.
+- Campaign sold-out settlement cộng aDMF đúng một lần.
+- Campaign expired chuyển OUTCOME_PENDING.
+- Refund REQUESTED → PAID/REJECTED hoạt động đúng.
+- Admin reconciliation khớp số dư và ledger.
+- /health và /ready đạt.
+- Smoke test, typecheck, build đạt.
+
+Không tuyên bố production-ready nếu chưa có DATABASE_URL thật, migration chưa chạy trên TiDB staging, /ready chưa đạt hoặc chưa kiểm thử giao dịch tài chính trên staging.
+
+Sau deploy, trả về:
+- URL staging/production.
+- Trạng thái build.
+- Trạng thái migration từng version.
+- Trạng thái seed.
+- Kết quả /health và /ready.
+- Cron đã cấu hình hay chưa.
+- Secrets còn thiếu.
+- Test nào chưa chạy được do thiếu dịch vụ bên ngoài.

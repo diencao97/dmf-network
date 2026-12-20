@@ -1,0 +1,86 @@
+CREATE TABLE IF NOT EXISTS rewards (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  category VARCHAR(100) NOT NULL,
+  cost_admf INT NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  status ENUM('Đang bán','Tạm ẩn','Hết hàng') NOT NULL DEFAULT 'Đang bán',
+  description TEXT NOT NULL,
+  image_url TEXT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  reward INT NOT NULL,
+  reward_unit ENUM('aDMF','vDMF') NOT NULL DEFAULT 'aDMF',
+  status ENUM('Đang hoạt động','Tạm dừng') NOT NULL DEFAULT 'Đang hoạt động',
+  needs_approval BOOLEAN NOT NULL DEFAULT FALSE,
+  description TEXT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  audience VARCHAR(100) NOT NULL DEFAULT 'Tất cả thành viên',
+  status ENUM('Bản nháp','Đã gửi') NOT NULL DEFAULT 'Bản nháp',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS protocol_projects (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  url TEXT NULL,
+  status VARCHAR(50) NOT NULL,
+  image_url TEXT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS community_events (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  reward INT NOT NULL DEFAULT 0,
+  starts_at VARCHAR(32) NOT NULL,
+  ends_at VARCHAR(32) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  image_url TEXT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS fund_config (
+  id VARCHAR(36) PRIMARY KEY,
+  balance_vnd BIGINT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS fund_reports (
+  id VARCHAR(64) PRIMARY KEY,
+  month_label VARCHAR(32) NOT NULL,
+  income_vnd BIGINT NOT NULL DEFAULT 0,
+  expense_vnd BIGINT NOT NULL DEFAULT 0,
+  closing_balance_vnd BIGINT NOT NULL DEFAULT 0,
+  status ENUM('Bản nháp','Đã công bố') NOT NULL DEFAULT 'Bản nháp'
+);
+
+CREATE TABLE IF NOT EXISTS staking_config (
+  id VARCHAR(36) PRIMARY KEY,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  daily_rate DECIMAL(10,6) NOT NULL DEFAULT 0.002,
+  min_amount INT NOT NULL DEFAULT 100,
+  max_amount INT NOT NULL DEFAULT 100000,
+  lock_days_json JSON NOT NULL,
+  label VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS referral_config (
+  id VARCHAR(36) PRIMARY KEY,
+  reward INT NOT NULL DEFAULT 800,
+  reward_unit ENUM('vDMF','aDMF') NOT NULL DEFAULT 'vDMF',
+  activation_required BOOLEAN NOT NULL DEFAULT TRUE,
+  reconciliation_days INT NOT NULL DEFAULT 7
+);

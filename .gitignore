@@ -1,0 +1,15 @@
+node_modules/
+.pnpm-store/
+.vite-dmf-cache/
+.server-test-dist/
+dist/
+dist-check/
+dist-dmf/
+dist-dmf-next/
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+.DS_Store
+.vercel/

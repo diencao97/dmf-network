@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "framework": "vite",
+  "buildCommand": "pnpm vercel-build",
+  "outputDirectory": "dist-dmf-next",
+  "functions": {
+    "api/index.ts": {
+      "runtime": "nodejs22.x",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/ready", "destination": "/api/ready" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/admin.html", "destination": "/index.html" },
+    { "source": "/api/:path*", "destination": "/api" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
