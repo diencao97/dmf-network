@@ -21,6 +21,7 @@
     "staking:settle": "tsx server/jobs/settle-staking.ts",
     "campaign:settle": "tsx server/jobs/settle-campaign.ts",
     "test:smoke": "pnpm exec tsc -p tsconfig.server.build.json && node .server-test-dist/tests/smoke.js",
+    "sheets:smoke": "tsx server/tests/sheets-smoke.ts",
     "preview": "vite preview"
   },
   "dependencies": {

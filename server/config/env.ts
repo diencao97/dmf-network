@@ -8,6 +8,7 @@ const schema = z.object({
   GOOGLE_SHEETS_API_URL: z.string().url().optional(),
   GOOGLE_SHEETS_API_KEY: z.string().min(16).optional(),
   JWT_SECRET: z.string().min(32).optional(),
+  CRON_SECRET: z.string().min(16).optional(),
   CORS_ORIGIN: z.string().default("http://127.0.0.1:5173"),
   STORAGE_ENDPOINT: z.string().url().optional(),
   STORAGE_BUCKET: z.string().optional(),
