@@ -3,7 +3,7 @@ import { env } from "../config/env.js";
 export type SheetTable =
   | "users" | "sessions" | "wallets" | "deposits" | "dmf_orders" | "transactions"
   | "rewards" | "redemptions" | "tasks" | "notifications" | "events" | "staking"
-  | "referrals" | "fund" | "content" | "audit_logs";
+  | "referrals" | "fund" | "content" | "audit_logs" | "task_claims";
 
 type SheetRecord = Record<string, unknown>;
 
@@ -58,6 +58,10 @@ export async function sheetUpdate<T extends SheetRecord = SheetRecord>(table: Sh
   return result.data;
 }
 
+export async function sheetDelete(table: SheetTable, id: string) {
+  return callSheet<{ data: unknown }>({ action: "delete", table, id });
+}
+
 export function isSheetsDatabaseConfigured() {
-  return Boolean(env.GOOGLE_SHEETS_API_URL && env.GOOGLE_SHEETS_API_KEY);
+  return env.DATA_BACKEND === "sheets" && Boolean(env.GOOGLE_SHEETS_API_URL && env.GOOGLE_SHEETS_API_KEY);
 }

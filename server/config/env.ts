@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DATA_BACKEND: z.enum(["sheets", "mysql"]).default("sheets"),
   PORT: z.coerce.number().int().positive().default(8787),
   DATABASE_URL: z.string().url().optional(),
   DATABASE_ENABLE_SSL: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
@@ -20,8 +21,8 @@ export const env = schema.parse(process.env);
 
 const hasSheetsDatabase = Boolean(env.GOOGLE_SHEETS_API_URL && env.GOOGLE_SHEETS_API_KEY);
 
-if (env.NODE_ENV === "production" && ((!env.DATABASE_URL && !hasSheetsDatabase) || !env.JWT_SECRET)) {
-  throw new Error("A database (DATABASE_URL or Google Sheets) and JWT_SECRET are required in production");
+if (env.NODE_ENV === "production" && (!env.JWT_SECRET || (env.DATA_BACKEND === "sheets" ? !hasSheetsDatabase : !env.DATABASE_URL))) {
+  throw new Error("Production requires JWT_SECRET and the configured DATA_BACKEND credentials");
 }
 
 if (env.GOOGLE_SHEETS_API_URL && !env.GOOGLE_SHEETS_API_KEY) {
