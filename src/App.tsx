@@ -87,7 +87,6 @@ const ADMIN_NAV: { id: AdminTab; label: string; icon: React.ComponentType<{ clas
   { id: "orders", label: "Đơn đổi quà", icon: Gift, badge: "12" },
   { id: "tasks", label: "Nhiệm vụ", icon: CheckSquare },
   { id: "notifications", label: "Thông báo", icon: Bell },
-  { id: "fund", label: "Quỹ cộng đồng", icon: HeartHandshake },
   { id: "settings", label: "Cài đặt", icon: ShieldAlert },
 ];
 
@@ -296,15 +295,16 @@ export function calculateSimulatedStaking(
 
 export const VDMF_PER_ADMF = 5;
 
-export function calculateVDMFToADMF(vdmfAmount: number): {
+export function calculateVDMFToADMF(vdmfAmount: number, ratio = VDMF_PER_ADMF): {
   validVDMF: number;
   admfReceived: number;
   remainderVDMF: number;
 } {
   const clean =
     Number.isFinite(vdmfAmount) && vdmfAmount > 0 ? Math.floor(vdmfAmount) : 0;
-  const admfReceived = Math.floor(clean / VDMF_PER_ADMF);
-  const validVDMF = admfReceived * VDMF_PER_ADMF;
+  const configuredRatio = Math.max(1, Math.floor(ratio));
+  const admfReceived = Math.floor(clean / configuredRatio);
+  const validVDMF = admfReceived * configuredRatio;
   const remainderVDMF = clean - validVDMF;
   return { validVDMF, admfReceived, remainderVDMF };
 }
@@ -320,7 +320,7 @@ export type TabId =
   | "checkin"
   | "notifications"
   | "protocol"
-  | "fund"
+  | "documents"
   | "events"
   | "staking"
   | "referral";
@@ -338,7 +338,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: "checkin", label: "Check-in" },
   { id: "notifications", label: "Thông báo" },
   { id: "protocol", label: "Kho Dự Án" },
-  { id: "fund", label: "Quỹ cộng đồng" },
+  { id: "documents", label: "Tài liệu" },
   { id: "events", label: "Sự kiện" },
   { id: "staking", label: "Staking" },
   { id: "referral", label: "Mời bạn" },
@@ -1276,8 +1276,6 @@ export function DashboardSidebar({
         return <Bell className="w-4 h-4 shrink-0" />;
       case "protocol":
         return <Layers className="w-4 h-4 shrink-0" />;
-      case "fund":
-        return <HeartHandshake className="w-4 h-4 shrink-0" />;
       case "events":
         return <Calendar className="w-4 h-4 shrink-0" />;
       case "staking":
@@ -3042,6 +3040,8 @@ export default function App() {
   const [copiedReferral, setCopiedReferral] = useState(false);
   const [referralFriends, setReferralFriends] = useState<ReferralFriend[]>([]);
   const [projectItems, setProjectItems] = useState<ProtocolProject[]>([]);
+  const [documents, setDocuments] = useState<Array<{ id: string; title: string; description: string; url: string }>>([]);
+  const [featureConfig, setFeatureConfig] = useState({ redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5 });
 
   useEffect(() => {
     api.me().then(({ user: current }) => {
@@ -3102,6 +3102,8 @@ export default function App() {
       if (Array.isArray(state.tasks)) setTasks(state.tasks.map((item: any) => ({ id: item.id, title: item.title, rewardVDMF: Number(item.reward), status: "incomplete", statusLabel: "Chưa hoàn thành", description: "Hoàn thành nhiệm vụ theo hướng dẫn." } as FullTaskItem)));
       if (Array.isArray(state.notices)) setNotifications(state.notices.map((item: any) => ({ id: item.id, title: item.title, description: item.body, time: item.createdAt, read: false, tag: item.audience } as NotificationItem)));
       if (Array.isArray(state.projects)) setProjectItems(state.projects.map((item: any) => ({ id: item.id, name: item.name, url: item.url || null, statusLabel: item.status || "Coming soon", statusVariant: item.status === "Live" ? "active" : item.status === "Đang phát triển" ? "ongoing" : "coming_soon", description: item.description || "", codeBadge: String(item.name || "DA").replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "DA", image: item.image || null } as ProtocolProject)));
+      if (Array.isArray(state.documents)) setDocuments(state.documents);
+      if (state.config) setFeatureConfig((prev) => ({ ...prev, ...state.config }));
     }).catch(() => {});
   }, []);
 
@@ -3119,8 +3121,8 @@ export default function App() {
   };
 
   const conversionPreview = useMemo(
-    () => calculateVDMFToADMF(convertVDMFInput),
-    [convertVDMFInput]
+    () => calculateVDMFToADMF(convertVDMFInput, featureConfig.vdmfPerAdmf),
+    [convertVDMFInput, featureConfig.vdmfPerAdmf]
   );
 
   const handleConfirmDeposit = (e: React.FormEvent) => {
@@ -3152,8 +3154,8 @@ export default function App() {
     const { validVDMF, admfReceived } = conversionPreview;
     if (admfReceived <= 0 || validVDMF <= 0) {
       pushToast(
-        "Số vDMF quy đổi tối thiểu là 5 vDMF",
-        "Tỷ lệ quy đổi: 5 vDMF = 1 aDMF.",
+        `Số vDMF quy đổi tối thiểu là ${featureConfig.vdmfPerAdmf} vDMF`,
+        `Tỷ lệ quy đổi: ${featureConfig.vdmfPerAdmf} vDMF = 1 aDMF.`,
         "warning"
       );
       return;
@@ -3167,39 +3169,13 @@ export default function App() {
       return;
     }
 
-    setUser((prev) => ({
-      ...prev,
-      vdmfBalance: prev.vdmfBalance - validVDMF,
-      admfBalance: prev.admfBalance + admfReceived,
-    }));
+    if (!featureConfig.conversionEnabled) { pushToast("Đang tạm khóa quy đổi", "Admin hiện chưa mở chức năng quy đổi.", "warning"); return; }
+    api.convertVdmf(validVDMF).then(({ validVdmf, admfReceived: received, ratio }) => {
+      setUser((prev) => ({ ...prev, vdmfBalance: prev.vdmfBalance - validVdmf, admfBalance: prev.admfBalance + received }));
+      setTransactions((prev) => [{ id: `tx-${Date.now()}`, title: `Quy đổi ${formatVDMF(validVdmf)} → ${formatADMF(received)}`, amountText: `-${formatVDMF(validVdmf)} / +${formatADMF(received)}`, date: nowFormatted(), category: "convert" }, ...prev]);
+      pushToast("Quy đổi vDMF sang aDMF thành công", `Đã trừ ${formatVDMF(validVdmf)} và cộng +${formatADMF(received)}.`);
+    }).catch((error) => { pushToast("Không thể quy đổi", error instanceof Error ? error.message : "Vui lòng thử lại.", "warning"); });
 
-    setTransactions((prev) => [
-      {
-        id: `tx-${Date.now()}`,
-        title: `Quy đổi ${formatVDMF(validVDMF)} → ${formatADMF(admfReceived)}`,
-        amountText: `-${formatVDMF(validVDMF)} / +${formatADMF(admfReceived)}`,
-        date: nowFormatted(),
-        category: "convert",
-      },
-      ...prev,
-    ]);
-
-    setActivities((prev) => [
-      {
-        id: `act-${Date.now()}`,
-        title: `Quy đổi ${formatVDMF(validVDMF)} sang ${formatADMF(
-          admfReceived
-        )} (5 vDMF = 1 aDMF)`,
-        time: "Vừa xong",
-        type: "info",
-      },
-      ...prev,
-    ]);
-
-    pushToast(
-      "Quy đổi vDMF sang aDMF thành công",
-      `Đã trừ ${formatVDMF(validVDMF)} và cộng +${formatADMF(admfReceived)}.`
-    );
   };
 
   const handleClaimCheckin = () => {
@@ -3239,6 +3215,10 @@ export default function App() {
   };
 
   const handleRedeemStoreItem = (targetItem: StoreRewardItem) => {
+    if (!featureConfig.redemptionEnabled) {
+      pushToast("Đang tạm khóa đổi quà", "Admin hiện chưa mở chức năng đổi quà.", "warning");
+      return;
+    }
     if (targetItem.remaining <= 0) {
       pushToast("Quyền lợi đã hết số lượng", undefined, "warning");
       return;
@@ -3619,22 +3599,6 @@ export default function App() {
               }}
             />
 
-            <BudgetAllocationSection
-              goalVND={campaign.goalVND}
-              items={[]}
-              videoUrl={analysisVideoUrl}
-              onChangeVideoUrl={(url) => {
-                setAnalysisVideoUrl(url);
-                pushToast(
-                  "Đã cập nhật đường dẫn video phân tích mẫu",
-                  url,
-                  "info"
-                );
-              }}
-              showVideo={showAnalysisVideo}
-              onToggleVideo={() => setShowAnalysisVideo((prev) => !prev)}
-            />
-
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
                 <div className="flex items-center justify-between mb-4">
@@ -3803,11 +3767,11 @@ export default function App() {
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                    Quy đổi vDMF sang aDMF (Tỷ lệ 5 vDMF = 1 aDMF)
+                    Quy đổi vDMF sang aDMF (Tỷ lệ {featureConfig.vdmfPerAdmf} vDMF = 1 aDMF)
                   </h3>
                   <p className="text-xs text-slate-500">
                     Số dư khả dụng: <strong>{formatVDMF(user.vdmfBalance)}</strong>{" "}
-                    • Mỗi 5 vDMF quy đổi được 1 aDMF.
+                    • Mỗi {featureConfig.vdmfPerAdmf} vDMF quy đổi được 1 aDMF.
                   </p>
                 </div>
               </div>
@@ -3826,8 +3790,8 @@ export default function App() {
                   <input
                     id="convert-vdmf-input"
                     type="number"
-                    min={5}
-                    step={5}
+                    min={featureConfig.vdmfPerAdmf}
+                    step={featureConfig.vdmfPerAdmf}
                     max={user.vdmfBalance}
                     value={convertVDMFInput || ""}
                     onChange={(e) => {
@@ -3839,7 +3803,7 @@ export default function App() {
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {[25, 50, 100, 250].map((preset) => (
+                    {[featureConfig.vdmfPerAdmf * 5, featureConfig.vdmfPerAdmf * 10, featureConfig.vdmfPerAdmf * 20, featureConfig.vdmfPerAdmf * 50].map((preset) => (
                       <button
                         key={preset}
                         type="button"
@@ -4184,6 +4148,26 @@ export default function App() {
                 />
               ))}
               {projectItems.length === 0 && <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Chưa có dự án được công bố. Admin có thể thêm dự án trong tab `content` của Google Sheet.</div>}
+            </div>
+          </div>
+        );
+
+      case "documents":
+        return (
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
+              <span className="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">Tài liệu dự án</span>
+              <h2 className="mt-2 text-lg font-bold text-slate-900 sm:text-xl">Tài liệu DMF NETWORK</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">Tổng hợp tài liệu do Admin công bố để thành viên theo dõi và tải về.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {documents.map((document) => (
+                <div key={document.id} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+                  <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><FileText className="h-5 w-5" /></div><div className="min-w-0"><h3 className="font-bold text-slate-900">{document.title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">{document.description}</p></div></div>
+                  {document.url && <a href={document.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Mở tài liệu <ExternalLink className="h-3.5 w-3.5" /></a>}
+                </div>
+              ))}
+              {documents.length === 0 && <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Chưa có tài liệu. Admin có thể thêm trong tab `content` của Google Sheet.</div>}
             </div>
           </div>
         );
