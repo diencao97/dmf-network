@@ -12,6 +12,8 @@ import { authRateLimit } from "./lib/rate-limit.js";
 import { storageAdapter } from "./storage/adapter.js";
 import { csrfProtection } from "./lib/csrf.js";
 import path from "node:path";
+import { isSheetsDatabaseConfigured } from "./db/sheets-client.js";
+import { registerSheetRoutes } from "./sheets/routes.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -19,6 +21,7 @@ app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: "256kb" }));
 app.use(cookieParser());
 app.use(csrfProtection);
+if (isSheetsDatabaseConfigured()) registerSheetRoutes(app);
 app.use("/api/rewards/redeem", requireAuth, async (req, _res, next) => { if (req.method !== "POST") return next(); try { const key = String(req.body?.idempotencyKey || ""); const rewardId = String(req.body?.rewardId || ""); if (!key || !rewardId) return next(); const { pool } = requireDb(); const [rows] = await pool.query("SELECT rr.reward_id AS rewardId FROM reward_redemptions rr JOIN wallet_transactions wt ON wt.user_id=rr.user_id WHERE wt.user_id=? AND wt.idempotency_key=? LIMIT 1", [(req as any).user.id, key]); if (Array.isArray(rows) && rows[0] && String((rows[0] as any).rewardId) !== rewardId) return next(new HttpError(409, "Idempotency key đã được dùng cho quyền lợi khác", "IDEMPOTENCY_KEY_CONFLICT")); next(); } catch (e) { next(e); } });
 app.use("/api/staking/positions", async (req, _res, next) => { if (req.method !== "POST") return next(); try { const { pool } = requireDb(); const [rows] = await pool.query("SELECT enabled,lock_days_json AS lockDays FROM staking_config WHERE id='primary'"); const config = Array.isArray(rows) ? rows[0] as any : undefined; const allowed = config?.lockDays ? (Array.isArray(config.lockDays) ? config.lockDays : JSON.parse(config.lockDays)).map(Number) : []; if (!config?.enabled || !allowed.includes(Number(req.body?.lockDays))) return next(new HttpError(409, "Ngày khóa staking không được phép", "STAKING_LOCK_DAYS_NOT_ALLOWED")); next(); } catch (error) { next(error); } });
 app.use(express.static(path.resolve(process.cwd(), "dist-dmf-next")));

@@ -17,8 +17,10 @@ const schema = z.object({
 
 export const env = schema.parse(process.env);
 
-if (env.NODE_ENV === "production" && (!env.DATABASE_URL || !env.JWT_SECRET)) {
-  throw new Error("DATABASE_URL and JWT_SECRET are required in production");
+const hasSheetsDatabase = Boolean(env.GOOGLE_SHEETS_API_URL && env.GOOGLE_SHEETS_API_KEY);
+
+if (env.NODE_ENV === "production" && ((!env.DATABASE_URL && !hasSheetsDatabase) || !env.JWT_SECRET)) {
+  throw new Error("A database (DATABASE_URL or Google Sheets) and JWT_SECRET are required in production");
 }
 
 if (env.GOOGLE_SHEETS_API_URL && !env.GOOGLE_SHEETS_API_KEY) {
