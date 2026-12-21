@@ -287,7 +287,14 @@ async function contentState() {
     tasks: state.tasks || tasks.map((item) => ({ id: item.id, title: item.title, reward: number(item.reward), type: item.reward_unit, needsApproval: item.needs_approval === true || item.needs_approval === "true", status: item.status, description: item.description })),
     notices: state.notices || notifications.map((item) => ({ id: item.id, title: item.title, body: item.body, audience: item.audience, status: item.status, createdAt: item.created_at })),
     events: state.events || events.map((item) => ({ id: item.id, name: item.name, description: item.description, reward: number(item.reward), startsAt: item.starts_at, endsAt: item.ends_at, status: item.status, image: item.image_url })),
-    projects: state.projects || content.filter((item) => item.section === "project"),
+    projects: (state.projects || content.filter((item) => item.section === "project")).map((item: any) => ({
+      id: item.id,
+      name: item.name || item.title || "Dự án mới",
+      description: item.description || item.body || "",
+      url: item.url || item.website || null,
+      status: item.status || "Coming soon",
+      image: item.image || item.image_url || item.logo || null,
+    })),
     fund: state.fund || fund[0] || { balance_vnd: 0 },
     content: content.filter((item) => item.id !== "admin-state"),
   };

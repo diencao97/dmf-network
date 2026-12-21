@@ -469,6 +469,7 @@ export interface ProtocolProject {
   statusVariant: "active" | "ongoing" | "coming_soon";
   description: string;
   codeBadge: string;
+  image?: string | null;
 }
 
 export interface FundMonthlyChartPoint {
@@ -2065,9 +2066,7 @@ export function ProtocolProjectCard({
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-900 to-emerald-800 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-              {project.codeBadge}
-            </div>
+            {project.image ? <img src={project.image} alt="" className="w-11 h-11 rounded-xl object-cover shrink-0 shadow-xs" /> : <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-900 to-emerald-800 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">{project.codeBadge}</div>}
             <div className="min-w-0">
               <h3 className="text-base font-bold text-slate-900 truncate">
                 {project.name}
@@ -3042,6 +3041,7 @@ export default function App() {
 
   const [copiedReferral, setCopiedReferral] = useState(false);
   const [referralFriends, setReferralFriends] = useState<ReferralFriend[]>([]);
+  const [projectItems, setProjectItems] = useState<ProtocolProject[]>([]);
 
   useEffect(() => {
     api.me().then(({ user: current }) => {
@@ -3101,6 +3101,7 @@ export default function App() {
       if (Array.isArray(state.rewards)) setStoreItems(state.rewards.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? item.costAdmf ?? item.cost_admf ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
       if (Array.isArray(state.tasks)) setTasks(state.tasks.map((item: any) => ({ id: item.id, title: item.title, rewardVDMF: Number(item.reward), status: "incomplete", statusLabel: "Chưa hoàn thành", description: "Hoàn thành nhiệm vụ theo hướng dẫn." } as FullTaskItem)));
       if (Array.isArray(state.notices)) setNotifications(state.notices.map((item: any) => ({ id: item.id, title: item.title, description: item.body, time: item.createdAt, read: false, tag: item.audience } as NotificationItem)));
+      if (Array.isArray(state.projects)) setProjectItems(state.projects.map((item: any) => ({ id: item.id, name: item.name, url: item.url || null, statusLabel: item.status || "Coming soon", statusVariant: item.status === "Live" ? "active" : item.status === "Đang phát triển" ? "ongoing" : "coming_soon", description: item.description || "", codeBadge: String(item.name || "DA").replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "DA", image: item.image || null } as ProtocolProject)));
     }).catch(() => {});
   }, []);
 
@@ -4164,13 +4165,12 @@ export default function App() {
                 Các dự án trong hệ sinh thái
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-600">
-                Danh sách liên kết dự án được quản lý tập trung tại cấu hình để
-                dễ dàng thay đổi.
+                Đây là những hệ sinh thái mà mình dự kiến sẽ triển khai trong tương lai theo mô hình: Cộng đồng bình chọn - Cộng đồng đầu tư - Cộng đồng quản trị.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[].map((proj: ProtocolProject) => (
+              {projectItems.map((proj: ProtocolProject) => (
                 <ProtocolProjectCard
                   key={proj.id}
                   project={proj}
@@ -4183,6 +4183,7 @@ export default function App() {
                   }
                 />
               ))}
+              {projectItems.length === 0 && <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Chưa có dự án được công bố. Admin có thể thêm dự án trong tab `content` của Google Sheet.</div>}
             </div>
           </div>
         );
