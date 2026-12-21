@@ -337,7 +337,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: "tasks", label: "Nhiệm vụ" },
   { id: "checkin", label: "Check-in" },
   { id: "notifications", label: "Thông báo" },
-  { id: "protocol", label: "601 Protocol" },
+  { id: "protocol", label: "Kho Dự Án" },
   { id: "fund", label: "Quỹ cộng đồng" },
   { id: "events", label: "Sự kiện" },
   { id: "staking", label: "Staking" },
@@ -560,9 +560,9 @@ export const CAMPAIGN_DATA: CampaignData = {
   name: "DMF NETWORK",
   goalVND: 120000000,
   raisedVND: 0,
-  totalSupplyDMF: 100000,
+  totalSupplyDMF: 120000,
   soldDMF: 0,
-  remainingDMF: 100000,
+  remainingDMF: 120000,
   progressPercent: 0,
   period: "01/01/2027 đến 01/01/2028",
   endDate: "01/01/2028",
@@ -1373,23 +1373,6 @@ export function DashboardSidebar({
       </nav>
 
       <div className="p-3 border-t border-slate-100 bg-slate-50/70">
-        <button
-          type="button"
-          onClick={() => {
-            onOpenReadmeModal();
-            onCloseMobile();
-          }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:border-emerald-300 hover:text-emerald-700 transition-all shadow-2xs"
-        >
-          <span className="flex items-center gap-2 truncate">
-            <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Hướng dẫn chạy & cấu trúc</span>
-          </span>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-        </button>
-        <p className="mt-2 px-1 text-[11px] text-slate-400 leading-normal">
-          Chế độ mô phỏng frontend • Không kết nối ví/blockchain thật.
-        </p>
       </div>
     </div>
   );
@@ -4193,10 +4176,10 @@ export default function App() {
           <div className="space-y-6">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
               <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
-                Hệ sinh thái 601 Protocol
+                Kho Dự Án
               </span>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                Các dự án & phân hệ trong 601 Protocol
+                Các dự án trong hệ sinh thái
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-600">
                 Danh sách liên kết dự án được quản lý tập trung tại cấu hình để
@@ -4385,6 +4368,13 @@ export default function App() {
         );
 
       case "events":
+        return (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+            <Calendar className="mx-auto h-8 w-8 text-slate-300" />
+            <h2 className="mt-3 text-base font-bold text-slate-800">Chưa có sự kiện</h2>
+            <p className="mt-1 text-sm text-slate-500">Sự kiện sẽ được hiển thị tại đây khi Admin công bố.</p>
+          </div>
+        );
         return (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <EventCard

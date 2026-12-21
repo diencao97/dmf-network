@@ -59,11 +59,11 @@ async function getCampaign() {
   const record = content.filter((item) => item.section === "campaign").sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
   const fallback = {
     id: "campaign-2027", name: "DMF NETWORK", goalVnd: 120_000_000, raisedVnd: 0,
-    totalSupplyDmf: 100_000, soldDmf: 0, unitPriceVnd: 1_000, status: "ACTIVE",
+    totalSupplyDmf: 120_000, soldDmf: 0, unitPriceVnd: 1_000, status: "ACTIVE",
     startDate: "2027-01-01", endDate: "2028-01-01",
   };
   if (!record) return fallback;
-  try { return { ...fallback, ...JSON.parse(String(record.body || "{}")), id: record.id }; }
+  try { return { ...fallback, ...JSON.parse(String(record.body || "{}")), totalSupplyDmf: 120_000, id: record.id }; }
   catch { return fallback; }
 }
 
