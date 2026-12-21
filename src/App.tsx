@@ -539,31 +539,31 @@ export interface StakingHistoryEntry {
 }
 
 export const INITIAL_USER: UserProfile = {
-  fullName: "Đức Nguyễn",
-  greetingName: "Đức",
-  tier: "Thành viên Pro",
-  avatarInitials: "ĐN",
-  vndBalance: 1250000,
-  dmfBalance: 500,
-  admfBalance: 2450,
-  vdmfBalance: 12400,
-  referralLinkDisplay: "dmf.network/r/duc-nguyen",
-  invitedCount: 24,
-  activatedCount: 16,
-  referralIncomeVDMF: 12400,
-  pendingReconciliationVDMF: 2400,
-  leaderboardRank: 6,
-  leaderboardInvitedCount: 24,
+  fullName: "Thành viên mới",
+  greetingName: "bạn",
+  tier: "Thành viên",
+  avatarInitials: "TV",
+  vndBalance: 0,
+  dmfBalance: 0,
+  admfBalance: 0,
+  vdmfBalance: 0,
+  referralLinkDisplay: "",
+  invitedCount: 0,
+  activatedCount: 0,
+  referralIncomeVDMF: 0,
+  pendingReconciliationVDMF: 0,
+  leaderboardRank: 0,
+  leaderboardInvitedCount: 0,
 };
 
 export const CAMPAIGN_DATA: CampaignData = {
-  name: "DMF NETWORK / CAMPAIGN 01",
+  name: "DMF NETWORK",
   goalVND: 120000000,
-  raisedVND: 45000000,
-  totalSupplyDMF: 120000,
-  soldDMF: 45000,
-  remainingDMF: 75000,
-  progressPercent: Math.round((45000000 / 120000000) * 100),
+  raisedVND: 0,
+  totalSupplyDMF: 100000,
+  soldDMF: 0,
+  remainingDMF: 100000,
+  progressPercent: 0,
   period: "01/01/2027 đến 01/01/2028",
   endDate: "01/01/2028",
   status: "Đang diễn ra",
@@ -3023,14 +3023,13 @@ export default function App() {
 
   const [user, setUser] = useState<UserProfile>(INITIAL_USER);
   const [campaign, setCampaign] = useState<CampaignData>(CAMPAIGN_DATA);
-  const [activities, setActivities] =
-    useState<ActivityItem[]>(INITIAL_ACTIVITIES);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
 
-  const [analysisVideoUrl, setAnalysisVideoUrl] = useState<string>(CONFIG.defaultAnalysisVideoUrl);
-  const [showAnalysisVideo, setShowAnalysisVideo] = useState<boolean>(true);
+  const [analysisVideoUrl, setAnalysisVideoUrl] = useState<string>("");
+  const [showAnalysisVideo, setShowAnalysisVideo] = useState<boolean>(false);
 
   const [transactions, setTransactions] = useState<WalletTransaction[]>(
-    INITIAL_WALLET_TRANSACTIONS
+    []
   );
   const [walletModal, setWalletModal] = useState<"deposit" | "buy_dmf" | null>(
     null
@@ -3046,14 +3045,14 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] =
     useState<StoreCategory>("Tất cả");
   const [storeSearch, setStoreSearch] = useState("");
-  const [storeItems, setStoreItems] = useState<StoreRewardItem[]>(STORE_ITEMS);
+  const [storeItems, setStoreItems] = useState<StoreRewardItem[]>([]);
   const [detailItem, setDetailItem] = useState<StoreRewardItem | null>(null);
 
-  const [tasks, setTasks] = useState<FullTaskItem[]>(INITIAL_FULL_TASKS);
+  const [tasks, setTasks] = useState<FullTaskItem[]>([]);
   const [taskFilter, setTaskFilter] = useState<TaskFilterType>("all");
 
   const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS
+    []
   );
 
   const [activeReport, setActiveReport] = useState<FundFinancialReport | null>(
@@ -3073,14 +3072,18 @@ export default function App() {
   const [activeStakePositions, setActiveStakePositions] = useState<
     ActiveStakePosition[]
   >([]);
-  const [stakingHistory, setStakingHistory] = useState<StakingHistoryEntry[]>(
-    INITIAL_STAKING_HISTORY
-  );
+  const [stakingHistory, setStakingHistory] = useState<StakingHistoryEntry[]>([]);
 
   const [copiedReferral, setCopiedReferral] = useState(false);
-  const [referralFriends, setReferralFriends] = useState<ReferralFriend[]>(
-    INITIAL_REFERRAL_FRIENDS
-  );
+  const [referralFriends, setReferralFriends] = useState<ReferralFriend[]>([]);
+
+  useEffect(() => {
+    api.me().then(({ user: current }) => {
+      const identity = current.email || current.phone || "Thành viên mới";
+      const initials = identity.replace(/[^a-zA-ZÀ-ỹ0-9]/g, "").slice(0, 2).toUpperCase() || "TV";
+      setUser((prev) => ({ ...prev, fullName: identity, greetingName: identity.split(/[.@]/)[0] || "bạn", avatarInitials: initials }));
+    }).catch(() => {});
+  }, []);
 
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [readmeModalOpen, setReadmeModalOpen] = useState(false);
@@ -3130,7 +3133,7 @@ export default function App() {
     api.content().then(({ state }) => {
       if (!state) return;
       if (typeof state.videoUrl === "string" && state.videoUrl.trim()) setAnalysisVideoUrl(state.videoUrl);
-      if (Array.isArray(state.rewards)) setStoreItems(state.rewards.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost), remaining: Number(item.stock), shortDesc: item.description, fullDesc: item.description, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
+      if (Array.isArray(state.rewards)) setStoreItems(state.rewards.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? item.costAdmf ?? item.cost_admf ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
       if (Array.isArray(state.tasks)) setTasks(state.tasks.map((item: any) => ({ id: item.id, title: item.title, rewardVDMF: Number(item.reward), status: "incomplete", statusLabel: "Chưa hoàn thành", description: "Hoàn thành nhiệm vụ theo hướng dẫn." } as FullTaskItem)));
       if (Array.isArray(state.notices)) setNotifications(state.notices.map((item: any) => ({ id: item.id, title: item.title, description: item.body, time: item.createdAt, read: false, tag: item.audience } as NotificationItem)));
     }).catch(() => {});
@@ -3652,7 +3655,7 @@ export default function App() {
 
             <BudgetAllocationSection
               goalVND={campaign.goalVND}
-              items={BUDGET_ALLOCATION_ITEMS}
+              items={[]}
               videoUrl={analysisVideoUrl}
               onChangeVideoUrl={(url) => {
                 setAnalysisVideoUrl(url);
@@ -3716,7 +3719,8 @@ export default function App() {
                 </div>
 
                 <div className="space-y-3">
-                  {WEEKLY_TASKS.map((wk) => {
+                  {tasks.slice(0, 4).map((task) => {
+                    const wk = { id: task.id, title: task.title, status: task.status === "completed" ? "completed" as const : "incomplete" as const, statusLabel: task.statusLabel, rewardVDMF: task.rewardVDMF };
                     const done = wk.status === "completed";
                     return (
                       <div
@@ -4201,7 +4205,7 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {PROTOCOL_PROJECTS.map((proj) => (
+              {[].map((proj: ProtocolProject) => (
                 <ProtocolProjectCard
                   key={proj.id}
                   project={proj}
@@ -4231,7 +4235,7 @@ export default function App() {
                     Quỹ cộng đồng DMF NETWORK
                   </h2>
                   <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    {FUND_SUMMARY.description}
+                    {""}
                   </p>
                 </div>
               </div>
@@ -4240,24 +4244,24 @@ export default function App() {
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <StatCard
                 label="Số dư quỹ"
-                value={formatVND(FUND_SUMMARY.balanceVND)}
+                value={formatVND(0)}
                 icon={<Wallet className="w-5 h-5" />}
               />
               <StatCard
                 label="Trích lập kỳ hiện tại"
-                value={FUND_SUMMARY.allocationNote}
+                value={"Chưa có dữ liệu"}
                 icon={<Calendar className="w-5 h-5" />}
                 accentClass="bg-indigo-50 text-indigo-700 border-indigo-200/60"
               />
               <StatCard
                 label="Tổng đã hỗ trợ"
-                value={formatVND(FUND_SUMMARY.totalSupportedVND)}
+                value={formatVND(0)}
                 icon={<HeartHandshake className="w-5 h-5" />}
                 accentClass="bg-teal-50 text-teal-700 border-teal-200/60"
               />
               <StatCard
                 label="Số thành viên được hỗ trợ"
-                value={`${formatNumber(FUND_SUMMARY.supportedMembersCount)}`}
+                value={formatNumber(0)}
                 icon={<Users className="w-5 h-5" />}
                 accentClass="bg-amber-50 text-amber-700 border-amber-200/60"
               />
@@ -4275,7 +4279,7 @@ export default function App() {
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                    data={FUND_CHART_DATA}
+                    data={[]}
                     margin={{ top: 8, right: 16, left: 8, bottom: 4 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -4330,7 +4334,7 @@ export default function App() {
                   Lịch sử hoạt động quỹ
                 </h3>
                 <div className="space-y-3">
-                  {FUND_ACTIVITY_LOGS.map((log) => (
+                  {[].map((log: FundActivityLog) => (
                     <div
                       key={log.id}
                       className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3"
@@ -4367,7 +4371,7 @@ export default function App() {
                   </p>
                 </div>
 
-                {FUND_REPORTS.map((rep) => (
+                {[].map((rep: FundFinancialReport) => (
                   <FundReportCard
                     key={rep.id}
                     report={rep}
@@ -4406,7 +4410,7 @@ export default function App() {
                   <span>Thưởng</span>
                 </div>
                 <div className="divide-y divide-slate-100">
-                  {TOP_5_LEADERBOARD.map((entry) => (
+                  {[].map((entry: LeaderboardEntry) => (
                     <div
                       key={entry.rank}
                       className="px-3.5 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-2"

@@ -137,7 +137,7 @@ export function registerSheetRoutes(app: Express) {
   });
   app.post("/api/admin/campaign-refunds/:id/reject", requireAuth, requireRole("ADMIN"), async (req, res, next) => { try { const request = await one("transactions", String(req.params.id)); if (!request || request.type !== "CAMPAIGN_OUTCOME" || request.status !== "REQUESTED") throw new HttpError(409, "Yêu cầu không còn chờ duyệt", "REFUND_NOT_REQUESTED"); await sheetUpdate("transactions", String(request.id), { status: "REJECTED", reviewed_by: (req as any).user.id, updated_at: now() }); res.json({ ok: true }); } catch (e) { next(e); } });
 
-  app.get("/api/wallet", requireAuth, async (req, res, next) => { try { res.json({ wallet: await getWallet((req as any).user.id) }); } catch (e) { next(e); } });
+  app.get("/api/wallet", requireAuth, async (req, res, next) => { try { const wallet = await getWallet((req as any).user.id); res.json({ wallet: { userId: wallet.user_id, vndBalance: number(wallet.vnd_balance), dmfBalance: number(wallet.dmf_balance), admfBalance: number(wallet.admf_balance), vdmfBalance: number(wallet.vdmf_balance) } }); } catch (e) { next(e); } });
 
   app.post("/api/wallet/deposit-requests", requireAuth, async (req, res, next) => {
     try {
@@ -222,13 +222,13 @@ export function registerSheetRoutes(app: Express) {
   });
 
   app.post("/api/staking/positions", requireAuth, async (req, res, next) => { try { const userId = String((req as any).user.id); const amountAdmf = number(req.body?.amountAdmf); const lockDays = number(req.body?.lockDays); const wallet = await getWallet(userId); if (amountAdmf < 100 || number(wallet.admf_balance) < amountAdmf) throw new HttpError(409, "Số dư aDMF không đủ hoặc số tiền không hợp lệ", "STAKING_INVALID"); wallet.admf_balance = number(wallet.admf_balance) - amountAdmf; await saveWallet(wallet); const position = { id: id(), user_id: userId, amount_admf: amountAdmf, lock_days: lockDays, daily_rate: 0.002, started_at: now(), status: "ACTIVE" }; await sheetAppend("staking", position); res.status(201).json({ position }); } catch (e) { next(e); } });
-  app.get("/api/staking/positions", requireAuth, async (req, res, next) => { try { res.json({ positions: (await rows("staking")).filter((row) => String(row.user_id) === String((req as any).user.id)) }); } catch (e) { next(e); } });
+  app.get("/api/staking/positions", requireAuth, async (req, res, next) => { try { const positions = (await rows("staking")).filter((row) => String(row.user_id) === String((req as any).user.id)).map((row) => ({ id: row.id, amountAdmf: number(row.amount_admf), lockDays: number(row.lock_days), dailyRate: number(row.daily_rate || 0.002), startedAt: row.started_at, endsAt: row.ends_at, status: row.status })); res.json({ positions }); } catch (e) { next(e); } });
   const settleJob = async (req: Request, res: Response, next: NextFunction) => { try { if (!env.CRON_SECRET || req.headers.authorization !== `Bearer ${env.CRON_SECRET}`) throw new HttpError(401, "Cron authorization required", "UNAUTHORIZED"); res.json(await settleSheetsStaking()); } catch (e) { next(e); } };
   app.get("/api/jobs/staking-settle", settleJob);
   app.post("/api/jobs/staking-settle", settleJob);
   app.post("/api/admin/staking/settle", requireAuth, requireRole("ADMIN"), async (_req, res, next) => { try { res.json(await settleSheetsStaking()); } catch (e) { next(e); } });
 
-  app.get("/api/referral/me", requireAuth, async (req, res, next) => { try { const userId = String((req as any).user.id); let record = (await rows("referrals")).find((row) => String(row.referrer_id) === userId && row.type === "CODE"); if (!record) { record = { id: id(), referrer_id: userId, type: "CODE", code: `DMF-${randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`, status: "ACTIVE", created_at: now() }; await sheetAppend("referrals", record); } res.json({ referralCode: record.code, events: (await rows("referrals")).filter((row) => String(row.referrer_id) === userId && row.type !== "CODE") }); } catch (e) { next(e); } });
+  app.get("/api/referral/me", requireAuth, async (req, res, next) => { try { const userId = String((req as any).user.id); let record = (await rows("referrals")).find((row) => String(row.referrer_id) === userId && row.type === "CODE"); if (!record) { record = { id: id(), referrer_id: userId, type: "CODE", code: `DMF-${randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`, status: "ACTIVE", created_at: now() }; await sheetAppend("referrals", record); } const events = (await rows("referrals")).filter((row) => String(row.referrer_id) === userId && row.type !== "CODE").map((row) => ({ id: row.id, inviteeUserId: row.referred_user_id, rewardVdmf: number(row.reward_vdmf), status: row.status, createdAt: row.created_at })); res.json({ referralCode: record.code, events }); } catch (e) { next(e); } });
   app.post("/api/referral/record", requireAuth, async (req, res, next) => { try { const userId = String((req as any).user.id); const code = String(req.body?.referralCode || ""); const owner = (await rows("referrals")).find((row) => row.type === "CODE" && String(row.code).toUpperCase() === code.toUpperCase()); if (!owner || String(owner.referrer_id) === userId) throw new HttpError(400, "Mã giới thiệu không hợp lệ", "REFERRAL_NOT_FOUND"); const event = { id: id(), type: "EVENT", referrer_id: owner.referrer_id, referred_user_id: userId, reward_vdmf: 800, status: "PENDING", created_at: now() }; await sheetAppend("referrals", event); res.status(201).json({ event }); } catch (e) { next(e); } });
 
   app.get("/api/admin/ping", requireAuth, requireRole("ADMIN"), (_req, res) => res.json({ ok: true, provider: "google-sheets" }));
@@ -272,10 +272,10 @@ async function contentState() {
   try { state = saved?.body ? JSON.parse(String(saved.body)) : {}; } catch (_) { state = {}; }
   return {
     ...state,
-    rewards: state.rewards || rewards,
-    tasks: state.tasks || tasks,
-    notices: state.notices || notifications,
-    events: state.events || events,
+    rewards: state.rewards || rewards.map((item) => ({ id: item.id, name: item.name, category: item.category, cost: number(item.cost_admf), stock: number(item.stock), status: item.status, description: item.description, image: item.image_url })),
+    tasks: state.tasks || tasks.map((item) => ({ id: item.id, title: item.title, reward: number(item.reward), type: item.reward_unit, needsApproval: item.needs_approval === true || item.needs_approval === "true", status: item.status, description: item.description })),
+    notices: state.notices || notifications.map((item) => ({ id: item.id, title: item.title, body: item.body, audience: item.audience, status: item.status, createdAt: item.created_at })),
+    events: state.events || events.map((item) => ({ id: item.id, name: item.name, description: item.description, reward: number(item.reward), startsAt: item.starts_at, endsAt: item.ends_at, status: item.status, image: item.image_url })),
     projects: state.projects || content.filter((item) => item.section === "project"),
     fund: state.fund || fund[0] || { balance_vnd: 0 },
     content: content.filter((item) => item.id !== "admin-state"),
