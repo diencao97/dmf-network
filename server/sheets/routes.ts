@@ -145,6 +145,37 @@ export function registerSheetRoutes(app: Express) {
   app.get("/api/content", requireAuth, async (_req, res, next) => { try { res.json({ state: await contentState() }); } catch (e) { next(e); } });
   app.get("/api/public/content", async (_req, res, next) => { try { res.json({ state: await contentState() }); } catch (e) { next(e); } });
 
+  app.get("/api/admin/state", requireAuth, requireRole("ADMIN"), async (_req, res, next) => {
+    try {
+      const records = await rows("content");
+      const saved = records.find((item) => item.id === "admin-state");
+      const state = saved?.body ? JSON.parse(String(saved.body)) : {};
+      res.json({ state: { ...state, ...(await contentState()) }, provider: "google-sheets" });
+    } catch (e) { next(e); }
+  });
+
+  app.put("/api/admin/state", requireAuth, requireRole("ADMIN"), async (req, res, next) => {
+    try {
+      const body = req.body?.state || {};
+      if (JSON.stringify(body).length > 200_000) throw new HttpError(413, "Admin state quá lớn", "ADMIN_STATE_TOO_LARGE");
+      const records = await rows("content");
+      const data = { section: "admin-state", title: "Admin state", body: JSON.stringify(body), status: "PUBLISHED", updated_at: now() };
+      const saved = records.find((item) => item.id === "admin-state");
+      if (saved) await sheetUpdate("content", "admin-state", data);
+      else await sheetAppend("content", { id: "admin-state", ...data });
+      res.json({ ok: true });
+    } catch (e) { next(e); }
+  });
+
+  app.get("/api/admin/:moduleName", requireAuth, requireRole("ADMIN"), async (req, res, next) => {
+    try {
+      const tableMap: Record<string, SheetTable> = { rewards: "rewards", tasks: "tasks", notifications: "notifications", notices: "notifications", events: "events", referrals: "referrals", fund: "fund", content: "content", users: "users", wallets: "wallets", transactions: "transactions", deposits: "deposits" };
+      const table = tableMap[String(req.params.moduleName)];
+      if (!table) return next();
+      res.json({ items: await rows(table) });
+    } catch (e) { next(e); }
+  });
+
   app.post("/api/checkin/claim", requireAuth, async (req, res, next) => {
     try {
       const userId = String((req as any).user.id); const today = new Date().toISOString().slice(0, 10); const transactions = await rows("transactions");
