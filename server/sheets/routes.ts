@@ -310,5 +310,14 @@ async function getSystemConfig() {
   const record = records.find((item) => item.id === "system-config" || item.section === "system-config");
   const defaults = { redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5 };
   if (!record) return defaults;
-  try { return { ...defaults, ...JSON.parse(String(record.body || "{}")) }; } catch { return defaults; }
+  try {
+    const parsed = JSON.parse(String(record.body || "{}"));
+    return {
+      redemptionEnabled: parsed.redemptionEnabled !== false && parsed.redemptionEnabled !== "false",
+      conversionEnabled: parsed.conversionEnabled !== false && parsed.conversionEnabled !== "false",
+      vdmfPerAdmf: Math.max(1, Math.floor(number(parsed.vdmfPerAdmf) || defaults.vdmfPerAdmf)),
+    };
+  } catch {
+    return defaults;
+  }
 }

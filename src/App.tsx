@@ -3103,7 +3103,15 @@ export default function App() {
       if (Array.isArray(state.notices)) setNotifications(state.notices.map((item: any) => ({ id: item.id, title: item.title, description: item.body, time: item.createdAt, read: false, tag: item.audience } as NotificationItem)));
       if (Array.isArray(state.projects)) setProjectItems(state.projects.map((item: any) => ({ id: item.id, name: item.name, url: item.url || null, statusLabel: item.status || "Coming soon", statusVariant: item.status === "Live" ? "active" : item.status === "Đang phát triển" ? "ongoing" : "coming_soon", description: item.description || "", codeBadge: String(item.name || "DA").replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "DA", image: item.image || null } as ProtocolProject)));
       if (Array.isArray(state.documents)) setDocuments(state.documents);
-      if (state.config) setFeatureConfig((prev) => ({ ...prev, ...state.config }));
+      if (state.config) {
+        setFeatureConfig((prev) => ({
+          ...prev,
+          ...state.config,
+          redemptionEnabled: state.config.redemptionEnabled !== false && state.config.redemptionEnabled !== "false",
+          conversionEnabled: state.config.conversionEnabled !== false && state.config.conversionEnabled !== "false",
+          vdmfPerAdmf: Math.max(1, Number(state.config.vdmfPerAdmf) || prev.vdmfPerAdmf),
+        }));
+      }
     }).catch(() => {});
   }, []);
 
