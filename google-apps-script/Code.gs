@@ -86,6 +86,8 @@ function error_(message) { return ContentService.createTextOutput(JSON.stringify
 
 function authorized_(body) { return body && body.apiKey === config_('API_KEY'); }
 
+function setupDatabase() { Object.keys(TABLES).forEach(table => sheet_(table)); return 'DMF NETWORK Sheet schema ready'; }
+
 function doGet() { return response_({ service: 'dmf-network-sheets', status: 'ok', timestamp: new Date().toISOString() }); }
 
 function doPost(event) {
@@ -98,7 +100,7 @@ function doPost(event) {
     if (body.action === 'append') return response_({ data: append_(body.table, body.data || {}) });
     if (body.action === 'update') return response_({ data: update_(body.table, body.id, body.data || {}) });
     if (body.action === 'delete') return response_({ data: delete_(body.table, body.id) });
-    if (body.action === 'setup') { Object.keys(TABLES).forEach(table => sheet_(table)); return response_({ message: 'Database schema ready' }); }
+    if (body.action === 'setup') return response_({ message: setupDatabase() });
     return error_('Unsupported action');
   } catch (error) { return error_(error.message || 'Internal error'); }
   finally { try { lock.releaseLock(); } catch (_) {} }
