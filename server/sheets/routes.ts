@@ -10,6 +10,7 @@ type Row = Record<string, any>;
 const now = () => new Date().toISOString();
 const id = () => randomUUID();
 const number = (value: unknown) => Number(value || 0);
+const LEGACY_SAMPLE_IDS = new Set(["r-ai", "r-credit", "r-601", "r-consult", "t-profile", "t-email", "t-referral", "n-001"]);
 
 async function rows(table: SheetTable) {
   return sheetRead<Row>(table);
@@ -174,7 +175,8 @@ export function registerSheetRoutes(app: Express) {
     try {
       const records = await rows("content");
       const saved = records.find((item) => item.id === "admin-state");
-      const state = saved?.body ? JSON.parse(String(saved.body)) : {};
+      const parsed = saved?.body ? JSON.parse(String(saved.body)) : {};
+      const state = parsed && parsed.__source === "admin" ? parsed : {};
       res.json({ state: { ...state, ...(await contentState()) }, provider: "google-sheets" });
     } catch (e) { next(e); }
   });
@@ -184,7 +186,7 @@ export function registerSheetRoutes(app: Express) {
       const body = req.body?.state || {};
       if (JSON.stringify(body).length > 200_000) throw new HttpError(413, "Admin state quá lớn", "ADMIN_STATE_TOO_LARGE");
       const records = await rows("content");
-      const data = { section: "admin-state", title: "Admin state", body: JSON.stringify(body), status: "PUBLISHED", updated_at: now() };
+      const data = { section: "admin-state", title: "Admin state", body: JSON.stringify({ ...body, __source: "admin" }), status: "PUBLISHED", updated_at: now() };
       const saved = records.find((item) => item.id === "admin-state");
       if (saved) await sheetUpdate("content", "admin-state", data);
       else await sheetAppend("content", { id: "admin-state", ...data });
@@ -266,10 +268,14 @@ async function settleSheetsStaking() {
 }
 
 async function contentState() {
-  const [rewards, tasks, notifications, events, content, fund] = await Promise.all([rows("rewards"), rows("tasks"), rows("notifications"), rows("events"), rows("content"), rows("fund")]);
+  const [rawRewards, rawTasks, rawNotifications, rawEvents, content, fund] = await Promise.all([rows("rewards"), rows("tasks"), rows("notifications"), rows("events"), rows("content"), rows("fund")]);
+  const rewards = rawRewards.filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)));
+  const tasks = rawTasks.filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)));
+  const notifications = rawNotifications.filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)));
+  const events = rawEvents.filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)));
   const saved = content.find((item) => item.id === "admin-state");
   let state: Row = {};
-  try { state = saved?.body ? JSON.parse(String(saved.body)) : {}; } catch (_) { state = {}; }
+  try { const parsed = saved?.body ? JSON.parse(String(saved.body)) : {}; state = parsed && parsed.__source === "admin" ? parsed : {}; } catch (_) { state = {}; }
   return {
     ...state,
     rewards: state.rewards || rewards.map((item) => ({ id: item.id, name: item.name, category: item.category, cost: number(item.cost_admf), stock: number(item.stock), status: item.status, description: item.description, image: item.image_url })),
