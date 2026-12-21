@@ -1250,7 +1250,6 @@ interface DashboardSidebarProps {
   unreadNotifications: number;
   mobileOpen: boolean;
   onCloseMobile: () => void;
-  onOpenReadmeModal: () => void;
 }
 
 export function DashboardSidebar({
@@ -1259,7 +1258,6 @@ export function DashboardSidebar({
   unreadNotifications,
   mobileOpen,
   onCloseMobile,
-  onOpenReadmeModal,
 }: DashboardSidebarProps) {
   const getIcon = (id: TabId) => {
     switch (id) {
@@ -2269,18 +2267,6 @@ export function StakingCalculator({
 
   return (
     <div className="space-y-6">
-      <div className="hidden rounded-2xl border border-amber-300 bg-amber-50/90 p-4 sm:p-5 text-amber-950">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-          <div className="text-xs sm:text-sm leading-relaxed">
-            <p className="font-bold text-amber-950 mb-1">
-              Lưu ý quan trọng về chế độ mô phỏng
-            </p>
-            <p>{STAKING_DISCLAIMER}</p>
-          </div>
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           label="aDMF khả dụng"
@@ -2469,7 +2455,7 @@ export function StakingCalculator({
                       <span>Dự kiến: {formatADMF(pos.estimatedBalance)}</span>
                     </div>
                     <div className="text-[11px] text-slate-400">
-                      Tạo lúc: {pos.createdAt} • Mô phỏng frontend
+                      Tạo lúc: {pos.createdAt}
                     </div>
                   </div>
                 ))}
@@ -2949,7 +2935,6 @@ interface DashboardShellProps {
   onSelectTab: (tab: TabId) => void;
   unreadNotifications: number;
   onClickLogout: () => void;
-  onOpenReadmeModal: () => void;
   children: React.ReactNode;
 }
 
@@ -2959,7 +2944,6 @@ export function DashboardShell({
   onSelectTab,
   unreadNotifications,
   onClickLogout,
-  onOpenReadmeModal,
   children,
 }: DashboardShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -2975,7 +2959,6 @@ export function DashboardShell({
         unreadNotifications={unreadNotifications}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
-        onOpenReadmeModal={onOpenReadmeModal}
       />
 
       <div className="flex-1 lg:pl-64 min-w-0 flex flex-col">
@@ -3069,7 +3052,6 @@ export default function App() {
   }, []);
 
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
-  const [readmeModalOpen, setReadmeModalOpen] = useState(false);
 
   const pushToast = (
     title: string,
@@ -4558,7 +4540,6 @@ export default function App() {
         onSelectTab={handleSelectTab}
         unreadNotifications={unreadNotificationsCount}
         onClickLogout={() => setLogoutModalOpen(true)}
-        onOpenReadmeModal={() => setReadmeModalOpen(true)}
       >
         {renderTabContent()}
       </DashboardShell>
@@ -4935,78 +4916,11 @@ export default function App() {
                 onClick={() => {
                   setLogoutModalOpen(false);
                   handleSelectTab("overview");
-                  pushToast(
-                    "Đã đăng xuất phiên mô phỏng",
-                    "Chào mừng quay lại giao diện Thành viên Pro."
-                  );
+                   pushToast("Đã đăng xuất", "Chào mừng quay lại DMF NETWORK.");
                 }}
                 className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700"
               >
                 Đăng xuất
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {readmeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 shadow-xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-lg font-bold text-slate-900">
-                README — Hướng dẫn cài đặt & chạy DMF NETWORK Member Dashboard
-              </h3>
-              <button
-                type="button"
-                onClick={() => setReadmeModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <div>
-                <h4 className="font-bold text-slate-900 mb-1">
-                  1. Cài đặt dependencies
-                </h4>
-                <pre className="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-xs overflow-x-auto">
-                  {`npm install lucide-react recharts`}
-                </pre>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-slate-900 mb-1">
-                  2. Cấu trúc module & component trong index.tsx
-                </h4>
-                <pre className="p-3.5 rounded-xl bg-slate-100 text-slate-800 text-xs overflow-x-auto">
-                  {`CONFIG, extractYouTubeEmbedUrl
-formatVND, formatDMF, formatADMF, formatVDMF, formatNumber, formatPercent
-calculateSimulatedStaking, calculateVDMFToADMF, getCheckinRewardForDay
-DashboardShell, DashboardSidebar, DashboardHeader, StatCard, CampaignProgress
-BudgetAllocationSection, StoreCard, StoreDetailModal, ProtocolProjectCard
-FundReportCard, EventCard, StakingCalculator, ReferralStats, NotificationList
-CheckinTab`}
-                </pre>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-slate-900 mb-1">
-                  3. Ghi chú vận hành
-                </h4>
-                <p className="text-xs text-slate-500">
-                  Các giao dịch thành viên được xử lý qua backend và database. Settlement staking chạy bằng job định kỳ.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 pt-4 border-t border-slate-100 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setReadmeModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700"
-              >
-                Đã hiểu
               </button>
             </div>
           </div>
