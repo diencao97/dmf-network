@@ -63,7 +63,10 @@ async function getCampaign() {
     startDate: "2027-01-01", endDate: "2028-01-01",
   };
   if (!record) return fallback;
-  try { return { ...fallback, ...JSON.parse(String(record.body || "{}")), totalSupplyDmf: 120_000, id: record.id }; }
+  try {
+    const configured = JSON.parse(String(record.body || "{}"));
+    return { ...fallback, ...configured, totalSupplyDmf: number(configured.totalSupplyDmf || fallback.totalSupplyDmf), id: record.id };
+  }
   catch { return fallback; }
 }
 
@@ -158,7 +161,9 @@ export function registerSheetRoutes(app: Express) {
       if (amountDmf < 10 || amountDmf > 2000 || !key) throw new HttpError(400, "Thông tin mua DMF không hợp lệ", "INVALID_DMF_ORDER");
       const previous = (await rows("transactions")).find((row) => String(row.user_id) === userId && String(row.type) === "BUY_DMF" && String(row.idempotency_key) === key);
       if (previous) return res.json({ order: previous, idempotent: true });
-      const campaign = await getCampaign(); const wallet = await getWallet(userId); const amountVnd = amountDmf * number(campaign.unitPriceVnd || 1000);
+      const campaign = await getCampaign();
+      if (number(campaign.soldDmf) + amountDmf > number(campaign.totalSupplyDmf)) throw new HttpError(409, "Số lượng DMF vượt quá tổng cung còn lại", "DMF_SUPPLY_EXCEEDED");
+      const wallet = await getWallet(userId); const amountVnd = amountDmf * number(campaign.unitPriceVnd || 1000);
       if (number(wallet.vnd_balance) < amountVnd) throw new HttpError(409, "Số dư VNĐ không đủ", "INSUFFICIENT_VND");
       wallet.vnd_balance = number(wallet.vnd_balance) - amountVnd; wallet.dmf_balance = number(wallet.dmf_balance) + amountDmf; await saveWallet(wallet);
       campaign.soldDmf = number(campaign.soldDmf) + amountDmf; campaign.raisedVnd = number(campaign.raisedVnd) + amountVnd; await saveCampaign(campaign);
