@@ -27,7 +27,14 @@ app.use("/api/staking/positions", async (req, _res, next) => { if (req.method !=
 app.use(express.static(path.resolve(process.cwd(), "dist-dmf-next")));
 app.use("/trangchu", express.static(path.resolve(process.cwd(), "trangchu")));
 
-app.get(["/health", "/api/health"], (_req, res) => res.json({ ok: true, service: "dmf-network-api" }));
+app.get(["/health", "/api/health"], (_req, res) => res.json({
+  ok: true,
+  service: "dmf-network-api",
+  dataBackend: env.DATA_BACKEND,
+  sheetsConfigured: isSheetsDatabaseConfigured(),
+  hasSheetsUrl: Boolean(env.GOOGLE_SHEETS_API_URL),
+  hasSheetsKey: Boolean(env.GOOGLE_SHEETS_API_KEY),
+}));
 app.get(["/ready", "/api/ready"], async (_req, res) => {
   if (!process.env.DATABASE_URL) return res.status(503).json({ ok: false, database: false });
   try { const { pool } = requireDb(); await pool.query("SELECT 1 AS ready"); return res.json({ ok: true, database: true }); }
