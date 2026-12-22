@@ -1276,6 +1276,8 @@ export function DashboardSidebar({
         return <Bell className="w-4 h-4 shrink-0" />;
       case "protocol":
         return <Layers className="w-4 h-4 shrink-0" />;
+      case "documents":
+        return <FileText className="w-4 h-4 shrink-0" />;
       case "events":
         return <Calendar className="w-4 h-4 shrink-0" />;
       case "staking":
