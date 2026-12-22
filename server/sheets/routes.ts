@@ -201,7 +201,7 @@ export function registerSheetRoutes(app: Express) {
 
   app.get("/api/admin/:moduleName", requireAuth, requireRole("ADMIN"), async (req, res, next) => {
     try {
-      const tableMap: Record<string, SheetTable> = { rewards: "rewards", tasks: "tasks", notifications: "notifications", notices: "notifications", events: "events", referrals: "referrals", fund: "fund", content: "content", users: "users", wallets: "wallets", transactions: "transactions", deposits: "deposits" };
+      const tableMap: Record<string, SheetTable> = { rewards: "rewards", tasks: "tasks", notifications: "notifications", notices: "notifications", events: "events", referrals: "referrals", fund: "fund", content: "content", documents: "documents", system_config: "system_config", users: "users", wallets: "wallets", transactions: "transactions", deposits: "deposits" };
       const table = tableMap[String(req.params.moduleName)];
       if (!table) return next();
       res.json({ items: await rows(table) });
@@ -225,10 +225,10 @@ export function registerSheetRoutes(app: Express) {
   });
 
   app.post("/api/rewards/redeem", requireAuth, async (req, res, next) => {
-    try { const config = await getSystemConfig(); if (!config.redemptionEnabled) throw new HttpError(423, "Chức năng đổi quà đang tạm khóa", "REDEMPTION_LOCKED"); const userId = String((req as any).user.id); const rewardId = String(req.body?.rewardId || ""); const reward = (await rows("rewards")).find((row) => String(row.id) === rewardId); if (!reward || reward.status !== "Đang bán" || number(reward.stock) <= 0) throw new HttpError(409, "Quyền lợi không khả dụng", "REWARD_NOT_AVAILABLE"); const wallet = await getWallet(userId); if (number(wallet.admf_balance) < number(reward.cost_admf || reward.cost)) throw new HttpError(409, "Số dư aDMF không đủ", "INSUFFICIENT_ADMF"); wallet.admf_balance = number(wallet.admf_balance) - number(reward.cost_admf || reward.cost); await saveWallet(wallet); await sheetUpdate("rewards", rewardId, { stock: number(reward.stock) - 1 }); await sheetAppend("redemptions", { id: id(), user_id: userId, reward_id: rewardId, admf_cost: number(reward.cost_admf || reward.cost), status: "REQUESTED", created_at: now() }); res.status(201).json({ redemption: { rewardId, name: reward.name, costAdmf: number(reward.cost_admf || reward.cost) } }); } catch (e) { next(e); }
+    try { const config = getSystemConfig(await rows("system_config"), await rows("content")); if (!config.redemptionEnabled) throw new HttpError(423, "Chức năng đổi quà đang tạm khóa", "REDEMPTION_LOCKED"); const userId = String((req as any).user.id); const rewardId = String(req.body?.rewardId || ""); const reward = (await rows("rewards")).find((row) => String(row.id) === rewardId); if (!reward || reward.status !== "Đang bán" || number(reward.stock) <= 0) throw new HttpError(409, "Quyền lợi không khả dụng", "REWARD_NOT_AVAILABLE"); const wallet = await getWallet(userId); if (number(wallet.admf_balance) < number(reward.cost_admf || reward.cost)) throw new HttpError(409, "Số dư aDMF không đủ", "INSUFFICIENT_ADMF"); wallet.admf_balance = number(wallet.admf_balance) - number(reward.cost_admf || reward.cost); await saveWallet(wallet); await sheetUpdate("rewards", rewardId, { stock: number(reward.stock) - 1 }); await sheetAppend("redemptions", { id: id(), user_id: userId, reward_id: rewardId, admf_cost: number(reward.cost_admf || reward.cost), status: "REQUESTED", created_at: now() }); res.status(201).json({ redemption: { rewardId, name: reward.name, costAdmf: number(reward.cost_admf || reward.cost) } }); } catch (e) { next(e); }
   });
 
-  app.post("/api/wallet/convert-vdmf", requireAuth, async (req, res, next) => { try { const config = await getSystemConfig(); if (!config.conversionEnabled) throw new HttpError(423, "Chức năng quy đổi đang tạm khóa", "CONVERSION_LOCKED"); const amount = Math.floor(number(req.body?.amountVdmf)); const ratio = Math.max(1, Math.floor(number(config.vdmfPerAdmf) || 5)); const received = Math.floor(amount / ratio); const valid = received * ratio; if (received <= 0) throw new HttpError(400, `Tối thiểu ${ratio} vDMF`, "INVALID_CONVERSION_AMOUNT"); const wallet = await getWallet(String((req as any).user.id)); if (number(wallet.vdmf_balance) < valid) throw new HttpError(409, "Số dư vDMF không đủ", "INSUFFICIENT_VDMF"); wallet.vdmf_balance = number(wallet.vdmf_balance) - valid; wallet.admf_balance = number(wallet.admf_balance) + received; await saveWallet(wallet); await sheetAppend("transactions", { id: id(), user_id: (req as any).user.id, type: "CONVERT_VDMF_ADMF", amount: valid, currency: "vDMF", reference_id: JSON.stringify({ received, ratio }), status: "COMPLETED", created_at: now() }); res.json({ validVdmf: valid, admfReceived: received, ratio }); } catch (e) { next(e); } });
+  app.post("/api/wallet/convert-vdmf", requireAuth, async (req, res, next) => { try { const config = getSystemConfig(await rows("system_config"), await rows("content")); if (!config.conversionEnabled) throw new HttpError(423, "Chức năng quy đổi đang tạm khóa", "CONVERSION_LOCKED"); const amount = Math.floor(number(req.body?.amountVdmf)); const ratio = Math.max(1, Math.floor(number(config.vdmfPerAdmf) || 5)); const received = Math.floor(amount / ratio); const valid = received * ratio; if (received <= 0) throw new HttpError(400, `Tối thiểu ${ratio} vDMF`, "INVALID_CONVERSION_AMOUNT"); const wallet = await getWallet(String((req as any).user.id)); if (number(wallet.vdmf_balance) < valid) throw new HttpError(409, "Số dư vDMF không đủ", "INSUFFICIENT_VDMF"); wallet.vdmf_balance = number(wallet.vdmf_balance) - valid; wallet.admf_balance = number(wallet.admf_balance) + received; await saveWallet(wallet); await sheetAppend("transactions", { id: id(), user_id: (req as any).user.id, type: "CONVERT_VDMF_ADMF", amount: valid, currency: "vDMF", reference_id: JSON.stringify({ received, ratio }), status: "COMPLETED", created_at: now() }); res.json({ validVdmf: valid, admfReceived: received, ratio }); } catch (e) { next(e); } });
 
   app.post("/api/staking/positions", requireAuth, async (req, res, next) => { try { const userId = String((req as any).user.id); const amountAdmf = number(req.body?.amountAdmf); const lockDays = number(req.body?.lockDays); const wallet = await getWallet(userId); if (amountAdmf < 100 || number(wallet.admf_balance) < amountAdmf) throw new HttpError(409, "Số dư aDMF không đủ hoặc số tiền không hợp lệ", "STAKING_INVALID"); wallet.admf_balance = number(wallet.admf_balance) - amountAdmf; await saveWallet(wallet); const position = { id: id(), user_id: userId, amount_admf: amountAdmf, lock_days: lockDays, daily_rate: 0.002, started_at: now(), status: "ACTIVE" }; await sheetAppend("staking", position); res.status(201).json({ position }); } catch (e) { next(e); } });
   app.get("/api/staking/positions", requireAuth, async (req, res, next) => { try { const positions = (await rows("staking")).filter((row) => String(row.user_id) === String((req as any).user.id)).map((row) => ({ id: row.id, amountAdmf: number(row.amount_admf), lockDays: number(row.lock_days), dailyRate: number(row.daily_rate || 0.002), startedAt: row.started_at, endsAt: row.ends_at, status: row.status })); res.json({ positions }); } catch (e) { next(e); } });
@@ -256,7 +256,7 @@ export function registerSheetRoutes(app: Express) {
 }
 
 function adminTable(moduleName: string): SheetTable | undefined {
-  const map: Record<string, SheetTable> = { rewards: "rewards", tasks: "tasks", notifications: "notifications", notices: "notifications", events: "events", referrals: "referrals", fund: "fund", content: "content", users: "users", wallets: "wallets", transactions: "transactions", deposits: "deposits", staking: "staking" };
+  const map: Record<string, SheetTable> = { rewards: "rewards", tasks: "tasks", notifications: "notifications", notices: "notifications", events: "events", referrals: "referrals", fund: "fund", content: "content", documents: "documents", system_config: "system_config", users: "users", wallets: "wallets", transactions: "transactions", deposits: "deposits", staking: "staking" };
   return map[moduleName];
 }
 
@@ -275,7 +275,7 @@ async function settleSheetsStaking() {
 }
 
 async function contentState() {
-  const [rawRewards, rawTasks, rawNotifications, rawEvents, content, fund] = await Promise.all([rows("rewards"), rows("tasks"), rows("notifications"), rows("events"), rows("content"), rows("fund")]);
+  const [rawRewards, rawTasks, rawNotifications, rawEvents, content, fund, documentRows, configRows] = await Promise.all([rows("rewards"), rows("tasks"), rows("notifications"), rows("events"), rows("content"), rows("fund"), rows("documents"), rows("system_config")]);
   const rewards = rawRewards.filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)));
   const tasks = rawTasks.filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)));
   const notifications = rawNotifications.filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)));
@@ -283,7 +283,7 @@ async function contentState() {
   const saved = content.find((item) => item.id === "admin-state");
   let state: Row = {};
   try { const parsed = saved?.body ? JSON.parse(String(saved.body)) : {}; state = parsed && parsed.__source === "admin" ? parsed : {}; } catch (_) { state = {}; }
-  const config = await getSystemConfig();
+  const config = getSystemConfig(configRows, content);
   return {
     ...state,
     rewards: state.rewards || rewards.map((item) => ({ id: item.id, name: item.name, category: item.category, cost: number(item.cost_admf), stock: number(item.stock), status: item.status, description: item.description, image: item.image_url })),
@@ -300,18 +300,23 @@ async function contentState() {
     })),
     fund: state.fund || fund[0] || { balance_vnd: 0 },
     content: content.filter((item) => item.id !== "admin-state"),
-    documents: content.filter((item) => item.section === "document" && item.status !== "ARCHIVED").map((item) => ({ id: item.id, title: item.title, description: item.body, url: item.video_url || item.image_url || "", status: item.status })),
+    documents: (documentRows.length > 0 ? documentRows : content.filter((item) => item.section === "document")).filter((item) => item.status !== "ARCHIVED").map((item) => ({ id: item.id, title: item.title, description: item.description || item.body || "", url: item.url || item.video_url || item.image_url || "", status: item.status })),
     config,
   };
 }
 
-async function getSystemConfig() {
-  const records = await rows("content");
-  const record = records.find((item) => item.id === "system-config" || item.section === "system-config");
+function getSystemConfig(records: Row[], legacyRecords: Row[] = []) {
   const defaults = { redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5 };
-  if (!record) return defaults;
+  const record = records.find((item) => item.id === "system-config");
+  if (record) return {
+    redemptionEnabled: record.redemption_enabled !== false && record.redemption_enabled !== "false",
+    conversionEnabled: record.conversion_enabled !== false && record.conversion_enabled !== "false",
+    vdmfPerAdmf: Math.max(1, Math.floor(number(record.vdmf_per_admf) || defaults.vdmfPerAdmf)),
+  };
+  const legacy = legacyRecords.find((item) => item.id === "system-config" || item.section === "system-config");
+  if (!legacy) return defaults;
   try {
-    const parsed = JSON.parse(String(record.body || "{}"));
+    const parsed = JSON.parse(String(legacy.body || "{}"));
     return {
       redemptionEnabled: parsed.redemptionEnabled !== false && parsed.redemptionEnabled !== "false",
       conversionEnabled: parsed.conversionEnabled !== false && parsed.conversionEnabled !== "false",

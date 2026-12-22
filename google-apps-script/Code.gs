@@ -22,6 +22,8 @@ const TABLES = {
   referrals: ['id','type','referrer_id','referred_user_id','code','reward_vdmf','status','created_at','updated_at'],
   fund: ['id','balance_vnd','supported_users','reports_json','note','updated_at'],
   content: ['id','section','title','body','image_url','video_url','status','updated_at'],
+  documents: ['id','title','description','url','status','updated_at'],
+  system_config: ['id','redemption_enabled','conversion_enabled','vdmf_per_admf','updated_at'],
   audit_logs: ['id','actor_id','action','entity','entity_id','payload','created_at']
 };
 

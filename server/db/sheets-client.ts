@@ -3,7 +3,7 @@ import { env } from "../config/env.js";
 export type SheetTable =
   | "users" | "sessions" | "wallets" | "deposits" | "dmf_orders" | "transactions"
   | "rewards" | "redemptions" | "tasks" | "notifications" | "events" | "staking"
-  | "referrals" | "fund" | "content" | "audit_logs" | "task_claims";
+  | "referrals" | "fund" | "content" | "documents" | "system_config" | "audit_logs" | "task_claims";
 
 type SheetRecord = Record<string, unknown>;
 
