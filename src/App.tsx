@@ -2289,11 +2289,11 @@ export function StakingCalculator({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
           <h3 className="text-base sm:text-lg font-bold text-slate-900">
-            Bộ tính toán & mô phỏng Staking aDMF
+            Bộ tính toán Staking aDMF
           </h3>
           <p className="text-xs text-slate-500 mt-1">
             Số lượng mẫu: 2.000 aDMF • Thời gian khóa: 30 ngày • Số dư dự kiến
-            khoảng {formatADMF(sample30.estimatedBalance)} (mô phỏng).
+            khoảng {formatADMF(sample30.estimatedBalance)}.
           </p>
 
           <div className="mt-5">
@@ -2302,7 +2302,7 @@ export function StakingCalculator({
                 htmlFor="stake-amount-input"
                 className="text-xs sm:text-sm font-semibold text-slate-700"
               >
-                Số lượng aDMF muốn mô phỏng
+                Số lượng aDMF muốn staking
               </label>
               <button
                 type="button"
@@ -2348,7 +2348,7 @@ export function StakingCalculator({
 
           <div className="mt-5">
             <span className="block text-xs sm:text-sm font-semibold text-slate-700 mb-2">
-              Thời gian khóa mô phỏng
+              Thời gian khóa
             </span>
             <div className="grid grid-cols-3 gap-2.5">
               {([7, 30, 90] as StakingDurationDays[]).map((d) => {
@@ -2373,14 +2373,14 @@ export function StakingCalculator({
 
           <div className="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
             <div className="flex items-center justify-between text-xs sm:text-sm">
-              <span className="text-slate-600">Tỷ lệ mô phỏng hiển thị:</span>
+              <span className="text-slate-600">Tỷ lệ tăng trưởng:</span>
               <span className="font-semibold text-slate-900">
                 0,2%/ngày ({days} ngày)
               </span>
             </div>
             <div className="flex items-center justify-between text-xs sm:text-sm">
               <span className="text-slate-600">
-                Phần chênh lệch ước tính (mô phỏng):
+                Phần tăng trưởng ước tính:
               </span>
               <span className="font-bold text-emerald-700">
                 +{formatADMF(calc.estimatedProfit)}
@@ -2427,11 +2427,10 @@ export function StakingCalculator({
               <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
                 <TrendingUp className="w-8 h-8 text-slate-300 mx-auto mb-2" />
                 <p className="text-sm font-semibold text-slate-700">
-                  Chưa có gói staking mô phỏng nào đang chạy
+                  Chưa có gói staking nào đang chạy
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Nhập số lượng aDMF và bấm “Stake aDMF” ở bên cạnh để tạo gói
-                  mô phỏng.
+                  Nhập số lượng aDMF và bấm “Stake aDMF” ở bên cạnh để tạo gói.
                 </p>
               </div>
             ) : (
@@ -2774,7 +2773,6 @@ interface CheckinTabProps {
   streakDays: number;
   checkedInToday: boolean;
   onClaimCheckin: () => void;
-  onSimulateNextDay: () => void;
 }
 
 export function CheckinTab({
@@ -2782,7 +2780,6 @@ export function CheckinTab({
   streakDays,
   checkedInToday,
   onClaimCheckin,
-  onSimulateNextDay,
 }: CheckinTabProps) {
   const nextStreakDay = checkedInToday
     ? streakDays + 1
@@ -2837,13 +2834,6 @@ export function CheckinTab({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={onSimulateNextDay}
-              className="px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-colors"
-            >
-              Mô phỏng tăng chuỗi
-            </button>
           </div>
         </div>
       </div>
@@ -4117,7 +4107,6 @@ export default function App() {
             streakDays={checkinStreak}
             checkedInToday={checkedInToday}
             onClaimCheckin={handleClaimCheckin}
-            onSimulateNextDay={handleSimulateNextDay}
           />
         );
 
