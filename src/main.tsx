@@ -7,10 +7,16 @@ import "./index.css";
 const App = lazy(() => import("./App"));
 const AdminDashboard = lazy(() => import("./AdminDashboard").then(module => ({ default: module.AdminDashboard })));
 const path = window.location.pathname;
-const isAdmin = path.endsWith("/admin.html");
-const isDashboard = path === "/dashboard" || path.endsWith("/dashboard.html");
-const isLogin = path === "/login";
-const isRegister = path === "/register";
+const referralMatch = path.match(/^\/r\/(DMF-[0-9a-f]{16})$/i);
+if (referralMatch) {
+  window.sessionStorage.setItem("dmf_referral_code", referralMatch[1].toUpperCase());
+  window.history.replaceState({}, "", "/register");
+}
+const resolvedPath = window.location.pathname;
+const isAdmin = resolvedPath.endsWith("/admin.html");
+const isDashboard = resolvedPath === "/dashboard" || resolvedPath.endsWith("/dashboard.html");
+const isLogin = resolvedPath === "/login";
+const isRegister = resolvedPath === "/register";
 const Root = isAdmin ? () => <AuthGate admin><AdminDashboard /></AuthGate> : isDashboard ? () => <AuthGate><App /></AuthGate> : isLogin ? () => <AuthPage /> : isRegister ? () => <AuthPage initialRegister /> : () => <LandingPage />;
 
 createRoot(document.getElementById("root")!).render(
