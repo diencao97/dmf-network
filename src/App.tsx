@@ -548,7 +548,7 @@ export const INITIAL_USER: UserProfile = {
   dmfBalance: 0,
   admfBalance: 0,
   vdmfBalance: 0,
-  referralLinkDisplay: "",
+  referralLinkDisplay: CONFIG.referralBaseUrl,
   invitedCount: 0,
   activatedCount: 0,
   referralIncomeVDMF: 0,
@@ -3082,7 +3082,7 @@ export default function App() {
     setIsSwitchingTab(false);
   }, []);
 
-  useEffect(() => { api.referral().then(({ referralCode, events }) => { const link = `${window.location.origin}/r/${referralCode}`; const paid = events.filter((event: any) => event.status === "PAID"); setUser(prev => ({ ...prev, referralLinkDisplay: link, invitedCount: events.length, referralIncomeVDMF: paid.reduce((sum: number, event: any) => sum + Number(event.rewardVdmf || 0), 0) })); setReferralFriends(events.map((event: any) => ({ id: event.id, name: event.inviteeUserId || "Thành viên mới", status: event.status === "PAID" ? "Đã ghi nhận" : "Đang đối soát", joinedAt: event.createdAt, reward: `${Number(event.rewardVdmf || 0).toLocaleString("vi-VN")} vDMF` } as ReferralFriend))); }).catch(() => { setReferralFriends([]); }); api.stakingPositions().then(({ positions }) => { setActiveStakePositions(positions.map((p: any) => { const amount = Number(p.amountAdmf); const rate = Number(p.dailyRate); const days = Number(p.lockDays); return { id: p.id, amount, days, dailyRateText: `${rate * 100}%/ngày`, estimatedProfit: amount * (Math.pow(1 + rate, days) - 1), estimatedBalance: amount * Math.pow(1 + rate, days), createdAt: p.startedAt }; })); }).catch(() => {}); }, []);
+  useEffect(() => { api.referral().then(({ referralCode, events }) => { const link = `${window.location.origin}/r/${referralCode}`; const paid = events.filter((event: any) => event.status === "PAID"); setUser(prev => ({ ...prev, referralLinkDisplay: link, invitedCount: events.length, referralIncomeVDMF: paid.reduce((sum: number, event: any) => sum + Number(event.rewardVdmf || 0), 0) })); setReferralFriends(events.map((event: any) => ({ id: event.id, name: event.inviteeUserId || "Thành viên mới", status: event.status === "PAID" ? "Đã ghi nhận" : "Đang đối soát", joinedAt: event.createdAt, reward: `${Number(event.rewardVdmf || 0).toLocaleString("vi-VN")} vDMF` } as ReferralFriend))); }).catch(() => { setUser(prev => ({ ...prev, referralLinkDisplay: prev.referralLinkDisplay || CONFIG.referralBaseUrl })); setReferralFriends([]); }); api.stakingPositions().then(({ positions }) => { setActiveStakePositions(positions.map((p: any) => { const amount = Number(p.amountAdmf); const rate = Number(p.dailyRate); const days = Number(p.lockDays); return { id: p.id, amount, days, dailyRateText: `${rate * 100}%/ngày`, estimatedProfit: amount * (Math.pow(1 + rate, days) - 1), estimatedBalance: amount * Math.pow(1 + rate, days), createdAt: p.startedAt }; })); }).catch(() => {}); }, []);
   useEffect(() => { const match = window.location.pathname.match(/^\/r\/(DMF-[0-9a-f]{16})$/i); if (match) api.recordReferral(match[1]).catch(() => {}); }, []);
 
   useEffect(() => {
@@ -3435,7 +3435,8 @@ export default function App() {
   };
 
   const handleShareSocial = (platform: "facebook" | "telegram" | "zalo") => {
-    const encodedUrl = encodeURIComponent(user.referralLinkDisplay);
+    const referralUrl = user.referralLinkDisplay || CONFIG.referralBaseUrl;
+    const encodedUrl = encodeURIComponent(referralUrl);
     let shareUrl = "";
     if (platform === "facebook") {
       shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodeURIComponent(
@@ -3450,7 +3451,8 @@ export default function App() {
         CONFIG.socialShare.zaloText
       )}`;
     }
-    window.open(shareUrl, "_blank", "noopener,noreferrer");
+    const popup = window.open(shareUrl, "_blank", "noopener,noreferrer");
+    if (!popup) window.location.assign(shareUrl);
     pushToast(`Đang mở chia sẻ qua ${platform.toUpperCase()}`, undefined, "info");
   };
 
