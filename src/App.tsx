@@ -3103,7 +3103,16 @@ export default function App() {
           conversionEnabled: state.config.conversionEnabled !== false && state.config.conversionEnabled !== "false",
           vdmfPerAdmf: Math.max(1, Number(state.config.vdmfPerAdmf) || prev.vdmfPerAdmf),
         }));
-        if (state.config.bankTransfer) setBankTransfer((prev) => ({ ...prev, ...state.config.bankTransfer }));
+        const configuredBank = state.config.bankTransfer || state.config;
+        if (configuredBank) setBankTransfer((prev) => ({
+          ...prev,
+          bankBin: configuredBank.bankBin || configuredBank.bank_bin || prev.bankBin,
+          bankName: configuredBank.bankName || configuredBank.bank_name || prev.bankName,
+          accountNumber: configuredBank.accountNumber || configuredBank.account_number || prev.accountNumber,
+          accountName: configuredBank.accountName || configuredBank.account_name || prev.accountName,
+          qrUrl: configuredBank.qrUrl || configuredBank.qr_url || prev.qrUrl,
+          transferPrefix: configuredBank.transferPrefix || configuredBank.transfer_prefix || prev.transferPrefix,
+        }));
       }
     }).catch(() => {});
   }, []);

@@ -307,7 +307,7 @@ async function contentState() {
 
 function getSystemConfig(records: Row[], legacyRecords: Row[] = []) {
   const defaults = { redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5, bankTransfer: { bankBin: "", bankName: "", accountNumber: "", accountName: "", qrUrl: "", transferPrefix: "DMF" } };
-  const record = records.find((item) => item.id === "system-config");
+  const record = records.find((item) => item.id === "system-config" || item.id === "primary" || item.section === "system-config" || Boolean(item.qr_url));
   if (record) return {
     redemptionEnabled: record.redemption_enabled !== false && record.redemption_enabled !== "false",
     conversionEnabled: record.conversion_enabled !== false && record.conversion_enabled !== "false",
