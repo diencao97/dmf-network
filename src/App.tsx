@@ -3031,7 +3031,7 @@ export default function App() {
   const [projectItems, setProjectItems] = useState<ProtocolProject[]>([]);
   const [documents, setDocuments] = useState<Array<{ id: string; title: string; description: string; url: string }>>([]);
   const [featureConfig, setFeatureConfig] = useState({ redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5 });
-  const [bankTransfer, setBankTransfer] = useState({ bankBin: "", bankName: "", accountNumber: "", accountName: "", qrUrl: "", transferPrefix: "DMF" });
+  const [bankTransfer, setBankTransfer] = useState({ bankBin: "", bankName: "", accountNumber: "", accountName: "", qrUrl: "https://drive.google.com/uc?export=view&id=1zUB0WJcc2r7VuEDC6JWOhz0qwU4TP4Rf", transferPrefix: "DMF" });
   const [memberTransferCode, setMemberTransferCode] = useState("DMF-MEMBER");
 
   useEffect(() => {
