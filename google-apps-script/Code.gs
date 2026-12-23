@@ -43,7 +43,11 @@ function sheet_(table) {
   const headers = TABLES[table];
   const current = sheet.getLastColumn() ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String) : [];
   if (current.join('|') !== headers.join('|')) {
+    const oldValues = sheet.getLastRow() < 2 || current.length === 0 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, current.length).getValues();
+    const migratedValues = oldValues.map(row => headers.map(key => { const oldIndex = current.indexOf(key); return oldIndex >= 0 ? row[oldIndex] : ''; }));
+    sheet.clearContents();
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    if (migratedValues.length) sheet.getRange(2, 1, migratedValues.length, headers.length).setValues(migratedValues);
     sheet.setFrozenRows(1);
   }
   return sheet;
