@@ -3031,7 +3031,7 @@ export default function App() {
   const [projectItems, setProjectItems] = useState<ProtocolProject[]>([]);
   const [documents, setDocuments] = useState<Array<{ id: string; title: string; description: string; url: string }>>([]);
   const [featureConfig, setFeatureConfig] = useState({ redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5 });
-  const [bankTransfer, setBankTransfer] = useState({ bankBin: "", bankName: "", accountNumber: "", accountName: "", qrUrl: "https://drive.google.com/thumbnail?id=1zUB0WJcc2r7VuEDC6JWOhz0qwU4TP4Rf&sz=w1000", transferPrefix: "DMF" });
+  const [bankTransfer, setBankTransfer] = useState({ bankBin: "", bankName: "", accountNumber: "", accountName: "", qrUrl: "/assets/dmf-bank-qr.jpg", transferPrefix: "DMF" });
   const [memberTransferCode, setMemberTransferCode] = useState("DMF-MEMBER");
 
   useEffect(() => {
@@ -3110,7 +3110,7 @@ export default function App() {
           bankName: configuredBank.bankName || configuredBank.bank_name || prev.bankName,
           accountNumber: configuredBank.accountNumber || configuredBank.account_number || prev.accountNumber,
           accountName: configuredBank.accountName || configuredBank.account_name || prev.accountName,
-          qrUrl: configuredBank.qrUrl || configuredBank.qr_url || prev.qrUrl,
+          qrUrl: (configuredBank.qrUrl || configuredBank.qr_url) && !String(configuredBank.qrUrl || configuredBank.qr_url).includes("drive.google.com") ? (configuredBank.qrUrl || configuredBank.qr_url) : prev.qrUrl,
           transferPrefix: configuredBank.transferPrefix || configuredBank.transfer_prefix || prev.transferPrefix,
         }));
       }
@@ -3746,7 +3746,7 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setWalletModal("deposit")}
+                  onClick={() => window.location.assign("/deposit")}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-2xs"
                 >
                   <ArrowDownLeft className="w-4 h-4" />
