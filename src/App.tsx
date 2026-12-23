@@ -3136,8 +3136,7 @@ export default function App() {
       pushToast("Vui lòng nhập số tiền hợp lệ", undefined, "warning");
       return;
     }
-    if (!depositReference.trim()) { pushToast("Thiếu mã giao dịch", "Nhập mã tham chiếu sau khi chuyển khoản để Admin đối soát.", "warning"); return; }
-    api.createDepositRequest(depositAmount, depositReference.trim()).then(() => { pushToast("Đã gửi yêu cầu nạp tiền", "Admin sẽ kiểm tra và duyệt thủ công trước khi cộng số dư."); setDepositReference(""); setWalletModal(null); }).catch((error) => { pushToast("Không gửi được yêu cầu nạp", error instanceof Error ? error.message : "Vui lòng thử lại.", "warning"); });
+    api.createDepositRequest(depositAmount, transferContent).then(() => { pushToast("Đã gửi yêu cầu nạp tiền", "Admin sẽ kiểm tra và duyệt thủ công trước khi cộng số dư."); setWalletModal(null); }).catch((error) => { pushToast("Không gửi được yêu cầu nạp", error instanceof Error ? error.message : "Vui lòng thử lại.", "warning"); });
   };
 
   const handleConfirmBuyDMF = (e: React.FormEvent) => {
@@ -4555,20 +4554,6 @@ export default function App() {
 
             {walletModal === "deposit" ? (
               <form onSubmit={handleConfirmDeposit} className="mt-4 space-y-4">
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
-                  <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-                    {generatedQrUrl ? <img src={generatedQrUrl} alt="QR chuyển khoản DMF NETWORK" className="h-40 w-40 rounded-xl border border-white bg-white object-contain" /> : <div className="flex h-40 w-40 items-center justify-center rounded-xl border border-dashed border-emerald-300 bg-white px-4 text-center text-xs text-emerald-700">Admin chưa cấu hình mã QR chuyển khoản</div>}
-                    <div className="min-w-0 flex-1 space-y-1.5 text-xs text-slate-700">
-                      <p className="font-bold text-emerald-800">Thông tin chuyển khoản</p>
-                      <p>Ngân hàng: <strong>{bankTransfer.bankName || "Chưa cấu hình"}</strong></p>
-                      <p>Số tài khoản: <strong>{bankTransfer.accountNumber || "Chưa cấu hình"}</strong></p>
-                      <p>Chủ tài khoản: <strong>{bankTransfer.accountName || "Chưa cấu hình"}</strong></p>
-                      <p className="pt-1">Nội dung chuyển khoản:</p>
-                      <div className="select-all rounded-lg border border-emerald-200 bg-white px-3 py-2 font-bold text-emerald-700">{transferContent}</div>
-                      <p className="text-[11px] text-slate-500">Dùng đúng nội dung này để Admin đối soát chính xác.</p>
-                    </div>
-                  </div>
-                </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Số tiền nạp (VNĐ)
@@ -4597,8 +4582,9 @@ export default function App() {
                   </div>
                 </div>
 
-                <label className="block text-xs font-semibold text-slate-700">Mã giao dịch ngân hàng<input required value={depositReference} onChange={(e) => setDepositReference(e.target.value)} placeholder="Ví dụ: FT123456789" className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none" /></label>
-                <p className="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Sau khi chuyển khoản, gửi mã giao dịch này. Admin sẽ đối soát thủ công và chỉ cộng số dư sau khi duyệt.</p>
+                <div className="flex justify-center rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                  {generatedQrUrl ? <img src={generatedQrUrl} alt="QR chuyển khoản DMF NETWORK" className="h-56 w-56 rounded-xl border border-white bg-white object-contain" /> : <div className="flex h-56 w-56 items-center justify-center rounded-xl border border-dashed border-emerald-300 bg-white px-4 text-center text-xs text-emerald-700">Admin chưa cấu hình mã QR chuyển khoản</div>}
+                </div>
 
                 <div className="flex justify-end gap-2 pt-2">
                   <button
