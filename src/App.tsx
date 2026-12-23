@@ -1433,9 +1433,6 @@ export function DashboardHeader({
             <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">
               {activeTabLabel}
             </h1>
-            <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-              Mô phỏng giao diện
-            </span>
           </div>
           <p className="hidden sm:block text-xs text-slate-500 truncate">
             DMF NETWORK Member Portal • Hệ sinh thái 601 Protocol
