@@ -306,12 +306,20 @@ async function contentState() {
 }
 
 function getSystemConfig(records: Row[], legacyRecords: Row[] = []) {
-  const defaults = { redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5 };
+  const defaults = { redemptionEnabled: true, conversionEnabled: true, vdmfPerAdmf: 5, bankTransfer: { bankBin: "", bankName: "", accountNumber: "", accountName: "", qrUrl: "", transferPrefix: "DMF" } };
   const record = records.find((item) => item.id === "system-config");
   if (record) return {
     redemptionEnabled: record.redemption_enabled !== false && record.redemption_enabled !== "false",
     conversionEnabled: record.conversion_enabled !== false && record.conversion_enabled !== "false",
     vdmfPerAdmf: Math.max(1, Math.floor(number(record.vdmf_per_admf) || defaults.vdmfPerAdmf)),
+    bankTransfer: {
+      bankBin: String(record.bank_bin || ""),
+      bankName: String(record.bank_name || ""),
+      accountNumber: String(record.account_number || ""),
+      accountName: String(record.account_name || ""),
+      qrUrl: String(record.qr_url || ""),
+      transferPrefix: String(record.transfer_prefix || "DMF"),
+    },
   };
   const legacy = legacyRecords.find((item) => item.id === "system-config" || item.section === "system-config");
   if (!legacy) return defaults;
