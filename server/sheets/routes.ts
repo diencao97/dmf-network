@@ -180,7 +180,7 @@ export function registerSheetRoutes(app: Express) {
       res.setHeader("Cache-Control", "no-store, max-age=0");
       const items = (await rows("content"))
         .filter((item) => item.section === "project" && String(item.status || "").trim().toUpperCase() !== "ARCHIVED")
-        .map((item) => ({ id: item.id, name: item.title || item.name || "Dự án mới", description: item.body || item.description || "", image: item.image_url || "", url: item.url || item.website || "", status: item.status || "PUBLISHED" }));
+        .map((item) => ({ id: item.id, name: item.title || item.name || "Dự án mới", description: item.body || item.description || "", image: item.image_url || "", url: item.video_url || item.url || item.website || "", status: item.status || "PUBLISHED" }));
       res.json({ items });
     } catch (e) { next(e); }
   });
@@ -324,7 +324,7 @@ async function contentState() {
       id: item.id,
       name: item.name || item.title || "Dự án mới",
       description: item.description || item.body || "",
-      url: item.url || item.website || null,
+      url: item.video_url || item.url || item.website || null,
       status: item.status || "Coming soon",
       image: item.image || item.image_url || item.logo || null,
     })),
