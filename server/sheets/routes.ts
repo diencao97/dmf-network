@@ -286,7 +286,7 @@ async function contentState() {
   const config = getSystemConfig(configRows, content);
   return {
     ...state,
-    rewards: state.rewards || rewards.map((item) => ({ id: item.id, name: item.name, category: item.category, cost: number(item.cost_admf), stock: number(item.stock), status: item.status, description: item.description, image: item.image_url })),
+    rewards: rewards.length > 0 ? rewards.map((item) => ({ id: item.id, name: item.name, category: item.category, cost: number(item.cost_admf), stock: number(item.stock), status: item.status, description: item.description, image: item.image_url })) : (state.rewards || []),
     tasks: state.tasks || tasks.map((item) => ({ id: item.id, title: item.title, reward: number(item.reward), type: item.reward_unit, needsApproval: item.needs_approval === true || item.needs_approval === "true", status: item.status, description: item.description })),
     notices: state.notices || notifications.map((item) => ({ id: item.id, title: item.title, body: item.body, audience: item.audience, status: item.status, createdAt: item.created_at })),
     events: state.events || events.map((item) => ({ id: item.id, name: item.name, description: item.description, reward: number(item.reward), startsAt: item.starts_at, endsAt: item.ends_at, status: item.status, image: item.image_url })),
