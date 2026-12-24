@@ -3117,6 +3117,13 @@ export default function App() {
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    api.rewards().then(({ items }) => {
+      if (!Array.isArray(items)) return;
+      setStoreItems(items.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
+    }).catch(() => {});
+  }, []);
+
   const unreadNotificationsCount = useMemo(
     () => notifications.filter((n) => !n.read).length,
     [notifications]

@@ -155,6 +155,16 @@ export function registerSheetRoutes(app: Express) {
 
   app.get("/api/wallet/deposit-requests", requireAuth, async (req, res, next) => { try { res.json({ requests: (await rows("deposits")).filter((row) => String(row.user_id) === String((req as any).user.id)) }); } catch (e) { next(e); } });
 
+  app.get("/api/rewards", requireAuth, async (_req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store, max-age=0");
+      const items = (await rows("rewards"))
+        .filter((item) => !LEGACY_SAMPLE_IDS.has(String(item.id)) && String(item.status || "").trim().toUpperCase() !== "ARCHIVED")
+        .map((item) => ({ id: item.id, name: item.name, category: item.category, cost: number(item.cost_admf), stock: number(item.stock), status: item.status, description: item.description, image: item.image_url }));
+      res.json({ items });
+    } catch (e) { next(e); }
+  });
+
   app.post("/api/wallet/buy-dmf", requireAuth, async (req, res, next) => {
     try {
       const userId = String((req as any).user.id); const amountDmf = number(req.body?.amountDmf); const key = String(req.body?.idempotencyKey || "");
