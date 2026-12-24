@@ -310,7 +310,7 @@ async function contentState() {
     })),
     fund: state.fund || fund[0] || { balance_vnd: 0 },
     content: content.filter((item) => item.id !== "admin-state"),
-    documents: (documentRows.length > 0 ? documentRows : content.filter((item) => item.section === "document")).filter((item) => item.status !== "ARCHIVED").map((item) => ({ id: item.id, title: item.title, description: item.description || item.body || "", url: item.url || item.video_url || item.image_url || "", status: item.status })),
+    documents: [...documentRows, ...content.filter((item) => item.section === "document")].filter((item, index, list) => item.status !== "ARCHIVED" && list.findIndex((candidate) => String(candidate.id) === String(item.id)) === index).map((item) => ({ id: item.id, title: item.title, description: item.description || item.body || "", url: item.url || item.video_url || item.image_url || "", status: item.status })),
     config,
   };
 }

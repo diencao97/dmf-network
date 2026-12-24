@@ -4185,11 +4185,12 @@ export default function App() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {documents.map((document) => (
                 <div key={document.id} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+                  {document.url && /\.(png|jpe?g|webp|gif|svg)(?:[?#].*)?$/i.test(document.url) && <img src={document.url} alt={document.title} className="mb-4 h-40 w-full rounded-xl border border-slate-100 bg-slate-50 object-contain" loading="lazy" />}
                   <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><FileText className="h-5 w-5" /></div><div className="min-w-0"><h3 className="font-bold text-slate-900">{document.title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">{document.description}</p></div></div>
                   {document.url && <a href={document.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Mở tài liệu <ExternalLink className="h-3.5 w-3.5" /></a>}
                 </div>
               ))}
-              {documents.length === 0 && <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Chưa có tài liệu. Admin có thể thêm trong tab `content` của Google Sheet.</div>}
+              {documents.length === 0 && <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Chưa có tài liệu. Admin có thể thêm trong tab `documents` hoặc `content` với section `document` của Google Sheet.</div>}
             </div>
           </div>
         );
