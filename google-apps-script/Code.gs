@@ -21,7 +21,7 @@ const TABLES = {
   staking: ['id','user_id','amount_admf','lock_days','daily_rate','started_at','last_settled_at','ends_at','status'],
   referrals: ['id','type','referrer_id','referred_user_id','code','reward_vdmf','status','created_at','updated_at'],
   fund: ['id','balance_vnd','supported_users','reports_json','note','updated_at'],
-  content: ['id','section','title','body','image_url','video_url','status','updated_at'],
+  content: ['id','section','title','body','image_url','video_url','url','status','updated_at'],
   documents: ['id','title','description','image_url','url','status','updated_at'],
   system_config: ['id','redemption_enabled','conversion_enabled','vdmf_per_admf','bank_bin','bank_name','account_number','account_name','qr_url','transfer_prefix','updated_at'],
   audit_logs: ['id','actor_id','action','entity','entity_id','payload','created_at']
