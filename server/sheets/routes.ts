@@ -170,7 +170,7 @@ export function registerSheetRoutes(app: Express) {
       res.setHeader("Cache-Control", "no-store, max-age=0");
       const items = (await rows("documents"))
         .filter((item) => String(item.status || "").trim().toUpperCase() !== "ARCHIVED")
-        .map((item) => ({ id: item.id, title: item.title, description: item.description || "", url: item.url || item.image_url || "", status: item.status }));
+        .map((item) => ({ id: item.id, title: item.title, description: item.description || "", image: item.image_url || "", url: item.url || "", status: item.status }));
       res.json({ items });
     } catch (e) { next(e); }
   });
@@ -320,7 +320,7 @@ async function contentState() {
     })),
     fund: state.fund || fund[0] || { balance_vnd: 0 },
     content: content.filter((item) => item.id !== "admin-state"),
-    documents: [...documentRows, ...content.filter((item) => item.section === "document")].filter((item, index, list) => item.status !== "ARCHIVED" && list.findIndex((candidate) => String(candidate.id) === String(item.id)) === index).map((item) => ({ id: item.id, title: item.title, description: item.description || item.body || "", url: item.url || item.video_url || item.image_url || "", status: item.status })),
+    documents: [...documentRows, ...content.filter((item) => item.section === "document")].filter((item, index, list) => item.status !== "ARCHIVED" && list.findIndex((candidate) => String(candidate.id) === String(item.id)) === index).map((item) => ({ id: item.id, title: item.title, description: item.description || item.body || "", image: item.image_url || "", url: item.url || item.video_url || "", status: item.status })),
     config,
   };
 }
