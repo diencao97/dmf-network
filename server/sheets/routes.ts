@@ -173,8 +173,8 @@ export function registerSheetRoutes(app: Express) {
     } catch (e) { next(e); }
   });
 
-  app.get("/api/content", requireAuth, async (_req, res, next) => { try { res.json({ state: await contentState() }); } catch (e) { next(e); } });
-  app.get("/api/public/content", async (_req, res, next) => { try { res.json({ state: await contentState() }); } catch (e) { next(e); } });
+  app.get("/api/content", requireAuth, async (_req, res, next) => { try { res.setHeader("Cache-Control", "no-store, max-age=0"); res.json({ state: await contentState() }); } catch (e) { next(e); } });
+  app.get("/api/public/content", async (_req, res, next) => { try { res.setHeader("Cache-Control", "no-store, max-age=0"); res.json({ state: await contentState() }); } catch (e) { next(e); } });
 
   app.get("/api/admin/state", requireAuth, requireRole("ADMIN"), async (_req, res, next) => {
     try {

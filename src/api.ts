@@ -4,7 +4,7 @@ export type ApiWallet = { userId: string; vndBalance: number; dmfBalance: number
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const csrf = document.cookie.split("; ").find((item) => item.startsWith("dmf_csrf="))?.split("=")[1];
-  const response = await fetch(`${API_BASE}${path}`, { credentials: "include", headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRF-Token": decodeURIComponent(csrf) } : {}), ...(init?.headers || {}) }, ...init });
+  const response = await fetch(`${API_BASE}${path}`, { credentials: "include", cache: "no-store", headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRF-Token": decodeURIComponent(csrf) } : {}), ...(init?.headers || {}) }, ...init });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) { const error = new Error(body?.error?.message || body?.message || "API request failed") as Error & { code?: string; status?: number }; error.code = body?.error?.code; error.status = response.status; throw error; }
   return body as T;
