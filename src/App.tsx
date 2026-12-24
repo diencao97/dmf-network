@@ -1856,7 +1856,9 @@ export function StoreCard({
       <div
         className={`relative h-36 bg-gradient-to-br ${item.accentFrom} ${item.accentTo} p-4 flex flex-col justify-between text-white`}
       >
-        <div className="flex items-center justify-between gap-2">
+        {item.image && <img src={item.image} alt={item.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+        {item.image && <div className="absolute inset-0 bg-slate-950/25" aria-hidden="true" />}
+        <div className="relative z-10 flex items-center justify-between gap-2">
           <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-xs text-[11px] font-semibold tracking-wide">
             {item.category}
           </span>
@@ -1865,7 +1867,7 @@ export function StoreCard({
           </span>
         </div>
 
-        <div className="flex items-end justify-between gap-2">
+        <div className="relative z-10 flex items-end justify-between gap-2">
           <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center">
             <Gift className="w-5 h-5 text-white" />
           </div>
@@ -3090,7 +3092,7 @@ export default function App() {
     api.content().then(({ state }) => {
       if (!state) return;
       if (typeof state.videoUrl === "string" && state.videoUrl.trim()) setAnalysisVideoUrl(state.videoUrl);
-      if (Array.isArray(state.rewards)) setStoreItems(state.rewards.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? item.costAdmf ?? item.cost_admf ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
+      if (Array.isArray(state.rewards)) setStoreItems(state.rewards.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? item.costAdmf ?? item.cost_admf ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, image: item.image || item.image_url || null, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
       if (Array.isArray(state.tasks)) setTasks(state.tasks.map((item: any) => ({ id: item.id, title: item.title, rewardVDMF: Number(item.reward), status: "incomplete", statusLabel: "Chưa hoàn thành", description: "Hoàn thành nhiệm vụ theo hướng dẫn." } as FullTaskItem)));
       if (Array.isArray(state.notices)) setNotifications(state.notices.map((item: any) => ({ id: item.id, title: item.title, description: item.body, time: item.createdAt, read: false, tag: item.audience } as NotificationItem)));
       if (Array.isArray(state.projects)) setProjectItems(state.projects.map((item: any) => ({ id: item.id, name: item.name, url: item.url || null, statusLabel: item.status || "Coming soon", statusVariant: item.status === "Live" ? "active" : item.status === "Đang phát triển" ? "ongoing" : "coming_soon", description: item.description || "", codeBadge: String(item.name || "DA").replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "DA", image: item.image || null } as ProtocolProject)));
@@ -3120,7 +3122,7 @@ export default function App() {
   useEffect(() => {
     api.rewards().then(({ items }) => {
       if (!Array.isArray(items)) return;
-      setStoreItems(items.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
+      setStoreItems(items.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, image: item.image || item.image_url || null, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
     }).catch(() => {});
   }, []);
 
