@@ -175,6 +175,16 @@ export function registerSheetRoutes(app: Express) {
     } catch (e) { next(e); }
   });
 
+  app.get("/api/projects", requireAuth, async (_req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store, max-age=0");
+      const items = (await rows("content"))
+        .filter((item) => item.section === "project" && String(item.status || "").trim().toUpperCase() !== "ARCHIVED")
+        .map((item) => ({ id: item.id, name: item.title || item.name || "Dự án mới", description: item.body || item.description || "", image: item.image_url || "", url: item.url || item.website || "", status: item.status || "PUBLISHED" }));
+      res.json({ items });
+    } catch (e) { next(e); }
+  });
+
   app.post("/api/wallet/buy-dmf", requireAuth, async (req, res, next) => {
     try {
       const userId = String((req as any).user.id); const amountDmf = number(req.body?.amountDmf); const key = String(req.body?.idempotencyKey || "");

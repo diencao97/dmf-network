@@ -23,6 +23,7 @@ export const api = {
   wallet: () => request<{ wallet: ApiWallet | null }>("/api/wallet"),
   rewards: () => request<{ items: any[] }>("/api/rewards"),
   documents: () => request<{ items: any[] }>("/api/documents"),
+  projects: () => request<{ items: any[] }>("/api/projects"),
   convertVdmf: (amountVdmf: number) => request<{ validVdmf: number; admfReceived: number; ratio: number }>("/api/wallet/convert-vdmf", { method: "POST", body: JSON.stringify({ amountVdmf }) }),
   content: () => request<{ state: any | null }>("/api/content"),
   publicContent: () => request<{ videoUrl: string; videoPublished: boolean }>("/api/public/content"),

@@ -3132,6 +3132,13 @@ export default function App() {
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    api.projects().then(({ items }) => {
+      if (!Array.isArray(items)) return;
+      setProjectItems(items.map((item: any) => ({ id: item.id, name: item.name, url: item.url || null, statusLabel: item.status || "PUBLISHED", statusVariant: item.status === "Live" ? "active" : item.status === "Đang phát triển" ? "ongoing" : "coming_soon", description: item.description || "", codeBadge: String(item.name || "DA").replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "DA", image: item.image || null } as ProtocolProject)));
+    }).catch(() => {});
+  }, []);
+
   const unreadNotificationsCount = useMemo(
     () => notifications.filter((n) => !n.read).length,
     [notifications]
