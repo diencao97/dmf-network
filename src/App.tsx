@@ -2094,7 +2094,7 @@ export function ProtocolProjectCard({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shrink-0"
           >
-            <span>Mở liên kết</span>
+            <span>Tìm hiểu thêm</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         ) : (
