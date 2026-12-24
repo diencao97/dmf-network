@@ -621,11 +621,23 @@ button {
 .story-illustration-canvas {
   width: 100%;
   aspect-ratio: 5 / 3;
+  position: relative;
+  overflow: hidden;
+  background: #eef2f3;
 }
 
 .story-svg {
   width: 100%;
   height: 100%;
+  display: none;
+}
+
+.founder-story-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #eef2f3;
 }
 
 .story-caption {
@@ -649,13 +661,8 @@ button {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--bg-dark), var(--accent-primary));
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 1.05rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  object-fit: cover;
+  object-position: center 32%;
   flex-shrink: 0;
 }
 
