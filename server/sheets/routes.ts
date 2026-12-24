@@ -165,6 +165,16 @@ export function registerSheetRoutes(app: Express) {
     } catch (e) { next(e); }
   });
 
+  app.get("/api/documents", requireAuth, async (_req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store, max-age=0");
+      const items = (await rows("documents"))
+        .filter((item) => String(item.status || "").trim().toUpperCase() !== "ARCHIVED")
+        .map((item) => ({ id: item.id, title: item.title, description: item.description || "", url: item.url || item.image_url || "", status: item.status }));
+      res.json({ items });
+    } catch (e) { next(e); }
+  });
+
   app.post("/api/wallet/buy-dmf", requireAuth, async (req, res, next) => {
     try {
       const userId = String((req as any).user.id); const amountDmf = number(req.body?.amountDmf); const key = String(req.body?.idempotencyKey || "");

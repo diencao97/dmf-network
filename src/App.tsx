@@ -3126,6 +3126,12 @@ export default function App() {
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    api.documents().then(({ items }) => {
+      if (Array.isArray(items)) setDocuments(items);
+    }).catch(() => {});
+  }, []);
+
   const unreadNotificationsCount = useMemo(
     () => notifications.filter((n) => !n.read).length,
     [notifications]

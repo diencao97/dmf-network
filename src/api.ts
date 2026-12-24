@@ -22,6 +22,7 @@ export const api = {
   rejectCampaignRefund: (id: string) => request<{ ok: true }>(`/api/admin/campaign-refunds/${id}/reject`, { method: "POST" }),
   wallet: () => request<{ wallet: ApiWallet | null }>("/api/wallet"),
   rewards: () => request<{ items: any[] }>("/api/rewards"),
+  documents: () => request<{ items: any[] }>("/api/documents"),
   convertVdmf: (amountVdmf: number) => request<{ validVdmf: number; admfReceived: number; ratio: number }>("/api/wallet/convert-vdmf", { method: "POST", body: JSON.stringify({ amountVdmf }) }),
   content: () => request<{ state: any | null }>("/api/content"),
   publicContent: () => request<{ videoUrl: string; videoPublished: boolean }>("/api/public/content"),
