@@ -3090,11 +3090,8 @@ export default function App() {
     api.content().then(({ state }) => {
       if (!state) return;
       if (typeof state.videoUrl === "string" && state.videoUrl.trim()) setAnalysisVideoUrl(state.videoUrl);
-      if (Array.isArray(state.rewards)) setStoreItems(state.rewards.map((item: any) => ({ id: item.id, name: item.name, category: item.category, costADMF: Number(item.cost ?? item.costAdmf ?? item.cost_admf ?? 0), remaining: Number(item.stock ?? 0), shortDesc: item.description, fullDesc: item.description, image: item.image || item.image_url || null, usageGuide: "Xem hướng dẫn sử dụng sau khi đổi quyền lợi.", conditions: "Áp dụng cho thành viên DMF NETWORK.", validity: "Theo thông tin hiển thị tại thời điểm đổi.", exchangePolicy: "Không hoàn lại sau khi xác nhận đổi.", accentFrom: "#4f46e5", accentTo: "#7c3aed", badgeText: item.category } as StoreRewardItem)));
       if (Array.isArray(state.tasks)) setTasks(state.tasks.map((item: any) => ({ id: item.id, title: item.title, rewardVDMF: Number(item.reward), status: "incomplete", statusLabel: "Chưa hoàn thành", description: "Hoàn thành nhiệm vụ theo hướng dẫn." } as FullTaskItem)));
       if (Array.isArray(state.notices)) setNotifications(state.notices.map((item: any) => ({ id: item.id, title: item.title, description: item.body, time: item.createdAt, read: false, tag: item.audience } as NotificationItem)));
-      if (Array.isArray(state.projects)) setProjectItems(state.projects.map((item: any) => ({ id: item.id, name: item.name, url: item.url || null, statusLabel: item.status || "Coming soon", statusVariant: item.status === "Live" ? "active" : item.status === "Đang phát triển" ? "ongoing" : "coming_soon", description: item.description || "", codeBadge: String(item.name || "DA").replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "DA", image: item.image || null } as ProtocolProject)));
-      if (Array.isArray(state.documents)) setDocuments(state.documents);
       if (state.config) {
         setFeatureConfig((prev) => ({
           ...prev,
